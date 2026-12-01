@@ -6,6 +6,7 @@ import axios, { AxiosError } from "axios";
 import { toast } from "sonner";
 import Skeleton from "@/components/dashboard/Skeleton";
 import AppearingListView from "@/components/appearingList/AppearingListView";
+import useResultStore from "@/store/result-store";
 import useRCStore from "@/store/rc-store";
 import type { StdRC } from "@/types/appearingList";
 import type { ApiErrorResponse, ApiSuccessResponse } from "@/types/ApiResponse";
@@ -15,10 +16,11 @@ export default function RCPage() {
   const router = useRouter();
   const [papers, setPapers] = useState<StdRC[] | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const fetchAppearingList = useCallback(async (showLoading: boolean) => {
-    if (showLoading) setLoading(true);
+  const fetchAppearingList = useCallback(async () => {
+    setLoading(true);
     setFailed(false);
     try {
       const res = await axios.get<ApiSuccessResponse<StdRC[]>>("/api/rc");
@@ -31,8 +33,12 @@ export default function RCPage() {
 
       if (apiErr && !apiErr.success) {
         if (apiErr.code === "SESSION_EXPIRED") {
+          document.cookie = "auth_session=; Max-Age=0; path=/";
+          useResultStore.getState().clearResult();
           useRCStore.getState().clearRC();
-          router.push("/login?expired=true");
+          sessionStorage.removeItem("anviksha-result-storage");
+          sessionStorage.removeItem("anviksha-rc-storage");
+          router.replace("/login?expired=true");
           return;
         }
         const fallback: Record<string, string> = {
@@ -53,23 +59,28 @@ export default function RCPage() {
 
   useEffect(() => {
     const hasAuthCookie = document.cookie.split("; ").some((c) => c.startsWith("auth_session="));
+
     if (!hasAuthCookie) {
-      router.push("/login");
+      const hadCache = Boolean(useResultStore.getState().result || useRCStore.getState().papers);
+      useResultStore.getState().clearResult();
+      useRCStore.getState().clearRC();
+      sessionStorage.removeItem("anviksha-result-storage");
+      sessionStorage.removeItem("anviksha-rc-storage");
+      router.replace(hadCache ? "/login?expired=true" : "/login");
       return;
     }
 
-    // The dashboard caches the list in the session — show it instantly, then
-    // refresh it quietly in the background.
+    setAuthorized(true);
     const cached = useRCStore.getState().papers;
     if (cached) {
       setPapers(cached);
       setLoading(false);
-      fetchAppearingList(false);
     } else {
-      fetchAppearingList(true);
+      fetchAppearingList();
     }
   }, [fetchAppearingList, router]);
 
+  if (!authorized) return null;
   if (loading) return <Skeleton />;
 
   if (failed && !papers) {
@@ -79,7 +90,7 @@ export default function RCPage() {
         <p className="text-sm text-foreground-secondary">The exam portal did not respond. Try again in a moment.</p>
         <button
           type="button"
-          onClick={() => fetchAppearingList(true)}
+          onClick={fetchAppearingList}
           className="cursor-pointer rounded-md border border-border-strong bg-surface px-5 py-2.5 font-mono text-[13px] font-semibold text-foreground-secondary transition-colors hover:border-gold-border hover:text-gold"
         >
           Try again

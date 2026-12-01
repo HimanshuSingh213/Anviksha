@@ -2,12 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bell, HelpCircle, Home, Menu, ShieldCheck, X } from "lucide-react";
+import { toast } from "sonner";
 import { LogoutButton } from "@/components/dashboard/LogoutButton";
 import ThemeToggle from "@/components/common/ThemeToggle";
+import useResultStore from "@/store/result-store";
+import useRCStore from "@/store/rc-store";
 
 // Section links for visitors. Anchors point at the homepage, so they work from any page.
 const PUBLIC_LINKS = [
@@ -35,13 +38,31 @@ const DASHBOARD_TABS = [
 
 export default function AppNavbar() {
     const pathname = usePathname();
+    const router = useRouter();
     const [open, setOpen] = useState(false);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    // The auth cookie is the source of truth. Re-check on every page change.
+    // Sync navbar auth state and clear stale cache when auth_session expires on any route.
     useEffect(() => {
-        setIsAuthenticated(document.cookie.includes("auth_session="));
-    }, [pathname]);
+        const loggedInNow = document.cookie.split("; ").some((c) => c.startsWith("auth_session="));
+        setIsAuthenticated(loggedInNow);
+
+        if (!loggedInNow && !pathname.startsWith("/test")) {
+            const hadCachedData = Boolean(
+                useResultStore.getState().result || useRCStore.getState().papers
+            );
+            if (hadCachedData) {
+                useResultStore.getState().clearResult();
+                useRCStore.getState().clearRC();
+                sessionStorage.removeItem("anviksha-result-storage");
+                sessionStorage.removeItem("anviksha-rc-storage");
+                toast.error("Session timed out. Please log in again.", {
+                    id: "session-timeout-toast",
+                });
+                router.refresh();
+            }
+        }
+    }, [pathname, router]);
 
     const loggedIn = isAuthenticated;
     

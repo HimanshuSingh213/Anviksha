@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fetchGGSIPUNotices } from "./notices";
 
 const mockHtml = `
 <table>
@@ -24,6 +23,7 @@ const mockHtml = `
 describe("fetchGGSIPUNotices", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.resetModules();
   });
 
   it("parses HTML notices table correctly into structured objects", async () => {
@@ -32,6 +32,7 @@ describe("fetchGGSIPUNotices", () => {
       text: async () => mockHtml,
     } as any);
 
+    const { fetchGGSIPUNotices } = await import("./notices");
     const notices = await fetchGGSIPUNotices();
     expect(notices.length).toBeGreaterThanOrEqual(3);
 
@@ -46,11 +47,12 @@ describe("fetchGGSIPUNotices", () => {
     expect(notices[2].category).toBe("Inspection");
   });
 
-  it("handles fetch network failure gracefully by returning fallback notices", async () => {
+  it("returns empty array instead of fake notices when university portal fails", async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error("Network timeout"));
 
+    const { fetchGGSIPUNotices } = await import("./notices");
     const notices = await fetchGGSIPUNotices();
     expect(Array.isArray(notices)).toBe(true);
-    expect(notices.length).toBeGreaterThan(0);
+    expect(notices).toEqual([]);
   });
 });

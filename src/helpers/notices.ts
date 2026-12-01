@@ -4,37 +4,8 @@ import { GGSIPUNotice, NoticeCategory } from "@/types/notice";
 // Maximum notices to retain in memory.
 const MAX_NOTICES = 500;
 
-// Fallback notices served during upstream university downtime.
-let lastKnownNotices: GGSIPUNotice[] = [
-  {
-    id: "notice-fallback-1",
-    title: "Final Date Sheet for End Term Semester Examinations (Theory & Practical)",
-    date: "Recent",
-    url: "https://ipu.ac.in/exam_notices.php",
-    category: "Datesheet",
-  },
-  {
-    id: "notice-fallback-2",
-    title: "Declaration of Results for End Term Semester Examinations",
-    date: "Recent",
-    url: "https://ipu.ac.in/exam_notices.php",
-    category: "Result",
-  },
-  {
-    id: "notice-fallback-3",
-    title: "Schedule for Inspection of Evaluated Answer Sheets / Certified Copies",
-    date: "Recent",
-    url: "https://ipu.ac.in/exam_notices.php",
-    category: "Inspection",
-  },
-  {
-    id: "notice-fallback-4",
-    title: "Important Notice regarding Re-appear & Supplementary Examination Registrations",
-    date: "Recent",
-    url: "https://ipu.ac.in/exam_notices.php",
-    category: "Notice",
-  },
-];
+// Holds real notices from the last successful fetch (empty on cold start if portal is down).
+let lastKnownNotices: GGSIPUNotice[] = [];
 
 // Infers notice category from title keywords.
 function getCategory(title: string): NoticeCategory {

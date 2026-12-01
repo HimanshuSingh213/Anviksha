@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import {
   Search,
   Calendar,
@@ -43,6 +44,7 @@ interface Props {
 }
 
 export default function NoticesClientView({ initialNotices }: Props) {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<"ALL" | NoticeCategory>("ALL");
   const [page, setPage] = useState(1);
@@ -67,6 +69,39 @@ export default function NoticesClientView({ initialNotices }: Props) {
     const startIndex = (page - 1) * PAGE_SIZE;
     return filteredNotices.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredNotices, page]);
+
+  if (initialNotices.length === 0) {
+    return (
+      <div className="home-panel flex flex-col items-center px-4 py-14 text-center">
+        <div className="flex size-12 items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-foreground-muted">
+          <FileText size={20} aria-hidden="true" />
+        </div>
+        <h3 className="mt-4 text-base font-semibold text-foreground">Could not reach ipu.ac.in</h3>
+        <p className="mt-1.5 max-w-md text-sm leading-6 text-foreground-secondary">
+          Live university circulars could not be loaded right now. Rather than showing placeholder notices, please try again or visit the official portal directly.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.refresh()}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border-strong bg-surface px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-foreground-secondary transition-colors hover:border-gold-border hover:text-gold"
+          >
+            <RotateCcw size={13} aria-hidden="true" />
+            Try Again
+          </button>
+          <a
+            href="https://www.ipu.ac.in/exam_notices.php"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-md border border-foreground bg-foreground px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-background transition-colors hover:bg-foreground/85"
+          >
+            Open ipu.ac.in
+            <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   const selectCategory = (value: string) => {
     setActiveCategory(value as "ALL" | NoticeCategory);

@@ -20,6 +20,8 @@ import { LoginSchema, LoginInput } from "@/validations/login.validation";
 import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import useResultStore from "@/store/result-store";
+import useRCStore from "@/store/rc-store";
 
 function SessionTimeoutToast() {
     const searchParams = useSearchParams();
@@ -68,6 +70,11 @@ export const LoginForm = () => {
             const res = await axios.post(`/api/login`, data);
 
             if (res.data.success) {
+                // Clear any previous student's cached data before loading the new session
+                useResultStore.getState().clearResult();
+                useRCStore.getState().clearRC();
+                sessionStorage.removeItem("anviksha-result-storage");
+                sessionStorage.removeItem("anviksha-rc-storage");
                 toast.success("Logged In Successfully!");
                 router.push("/dashboard");
             }

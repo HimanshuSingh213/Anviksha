@@ -33,9 +33,13 @@ export const ANNOUNCEMENTS: Announcement[] = [
   },
 ];
 
+// Formats a Date as YYYY-MM-DD in IST (Asia/Kolkata).
+export function getISTDate(date: Date = new Date()): string {
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
 export function isAnnouncementActive(announcement: Announcement, now: Date = new Date()): boolean {
-  const endOfDeadlineDay = new Date(`${announcement.deadline}T23:59:59`);
-  return now.getTime() <= endOfDeadlineDay.getTime();
+  return getISTDate(now) <= announcement.deadline;
 }
 
 export function getActiveAnnouncements(list: Announcement[] = ANNOUNCEMENTS, now: Date = new Date()): Announcement[] {

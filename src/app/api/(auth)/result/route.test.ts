@@ -71,9 +71,31 @@ describe("API Route: /api/result", () => {
     const data = await response.json();
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
     expect(data.success).toBe(true);
     expect(data.data.stprofile.stname).toBe("Test Student");
     expect(data.data.stresult).toHaveLength(2);
+  });
+
+  it("does not treat subject titles containing LOGIN as expired session", async () => {
+    mockAxios.get.mockResolvedValue({
+      status: 200,
+      data: JSON.stringify({
+        stprofile: { nrollno: "12345678901", stname: "Test Student", prgcode: "CSE" },
+        stresult: [
+          [1, "CS201", "LOGIN SYSTEM SECURITY", "25", "50", "75", "08", "5,2024", "2024-07-15"],
+        ],
+      }),
+    });
+
+    const req = createRequest({ euno: "100" }, { JSESSIONID: "valid-session" });
+    const response = await resultHandler(req);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    expect(data.success).toBe(true);
+    expect(data.data.stresult).toHaveLength(1);
   });
 
   it("returns 200 with empty stresult when results are not declared yet", async () => {

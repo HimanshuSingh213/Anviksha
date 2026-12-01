@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, X } from "lucide-react";
-import { getActiveAnnouncements } from "./announcements";
+import { getActiveAnnouncements, getISTDate } from "./announcements";
 
 const STORAGE_KEY = "anviksha_announcements_seen_date";
 
@@ -18,9 +18,9 @@ export default function AnnouncementModal() {
   const isLast = currentIndex === announcements.length - 1;
 
   useEffect(() => {
-    // Show only once per day
+    // Show only once per IST calendar day
     const seenDate = localStorage.getItem(STORAGE_KEY);
-    const today = new Date().toDateString();
+    const today = getISTDate();
 
     if (seenDate !== today && announcements.length > 0) {
       const timer = setTimeout(() => setIsOpen(true), 1500);
@@ -29,7 +29,7 @@ export default function AnnouncementModal() {
   }, [announcements.length]);
 
   const handleClose = () => {
-    localStorage.setItem(STORAGE_KEY, new Date().toDateString());
+    localStorage.setItem(STORAGE_KEY, getISTDate());
     setIsOpen(false);
   };
 

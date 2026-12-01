@@ -8,7 +8,6 @@ import * as cheerio from "cheerio";
 const REQUEST_TIMEOUT = 15000;
 const DEFAULT_FALLBACK_MESSAGE = "Unexpected response from GGSIPU. Please retry.";
 
-// GGSIPU sends these messages when nothing is declared for the student yet.
 const NO_RECORD_PATTERN = /no record found|result not found|record not found/i;
 const isNoRecordMessage = (message: unknown) => NO_RECORD_PATTERN.test(String(message ?? ""));
 
@@ -101,7 +100,7 @@ export const GET = async (req: NextRequest) => {
               success: true,
               data: { stprofile: {}, stresult: [] },
             };
-            return NextResponse.json(empty);
+            return NextResponse.json(empty, { headers: { "Cache-Control": "no-store" } });
           }
           throw new Error(parsed.message || "Session expired");
         }
@@ -125,13 +124,17 @@ export const GET = async (req: NextRequest) => {
         data,
       };
 
-      return NextResponse.json(successPayload);
+      return NextResponse.json(successPayload, { headers: { "Cache-Control": "no-store" } });
     } catch (parseError: any) {
       const lower = raw.toLowerCase();
+      const isLoginHtml =
+        (lower.includes("<html") || lower.includes("<form") || lower.includes("<!doctype")) &&
+        (lower.includes('name="passwd"') || lower.includes("/web/login"));
 
       if (
         res.status === 401 ||
-        lower.includes("login") ||
+        isLoginHtml ||
+        lower.includes("please login") ||
         lower.includes("no session") ||
         lower.includes("session expired") ||
         lower.includes("session timeout") ||
@@ -143,7 +146,10 @@ export const GET = async (req: NextRequest) => {
           code: "SESSION_EXPIRED",
           expired: true,
         };
-        const response = NextResponse.json(errPayload, { status: 401 });
+        const response = NextResponse.json(errPayload, {
+          status: 401,
+          headers: { "Cache-Control": "no-store" },
+        });
         response.cookies.set("JSESSIONID", "", { maxAge: 0, path: "/api" });
         response.cookies.set("auth_session", "", { maxAge: 0, path: "/" });
         return response;
@@ -165,8 +171,10 @@ export const GET = async (req: NextRequest) => {
         attemptsLeft: errorInfo.attemptsLeft,
       };
 
-      const response = NextResponse.json(errPayload, { status: errorInfo.locked ? 403 : 502 });
-      return response;
+      return NextResponse.json(errPayload, {
+        status: errorInfo.locked ? 403 : 502,
+        headers: { "Cache-Control": "no-store" },
+      });
     }
   } catch (err) {
     const axiosErr = err as AxiosError;

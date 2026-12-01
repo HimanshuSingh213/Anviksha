@@ -6,7 +6,6 @@ import { StdRC } from "@/types/appearingList";
 
 const REQUEST_TIMEOUT = 10000;
 
-// GGSIPU sends these messages when nothing is registered for the student yet.
 const NO_RECORD_PATTERN = /no record found|result not found|record not found/i;
 const isNoRecordMessage = (message: unknown) => NO_RECORD_PATTERN.test(String(message ?? ""));
 
@@ -44,15 +43,13 @@ export const GET = async (req: NextRequest) => {
       validateStatus: () => true,
     });
 
-    const isHtml = typeof res.data === "string" && (res.data.includes("<html") || res.data.includes("<!DOCTYPE"));
     const lower = typeof res.data === "string" ? res.data.toLowerCase() : "";
-
-    // A 401 or a login/session HTML page means the ExamWeb session is gone.
-    // Any other HTML is a portal error page — an upstream problem, not a
-    // session problem — so the student must not be sent back to login.
+    const isHtml = lower.includes("<html") || lower.includes("<!doctype");
+    const isLoginHtml = isHtml && (lower.includes('name="passwd"') || lower.includes("/web/login"));
     const sessionExpired =
       res.status === 401 ||
-      lower.includes("login") ||
+      isLoginHtml ||
+      lower.includes("please login") ||
       lower.includes("no session") ||
       lower.includes("session expired") ||
       lower.includes("session timeout") ||
@@ -65,7 +62,10 @@ export const GET = async (req: NextRequest) => {
         code: "SESSION_EXPIRED",
         expired: true,
       };
-      const response = NextResponse.json(errPayload, { status: 401 });
+      const response = NextResponse.json(errPayload, {
+        status: 401,
+        headers: { "Cache-Control": "no-store" },
+      });
       response.cookies.set("JSESSIONID", "", { maxAge: 0, path: "/api" });
       response.cookies.set("auth_session", "", { maxAge: 0, path: "/" });
       return response;
@@ -77,7 +77,10 @@ export const GET = async (req: NextRequest) => {
         error: "GGSIPU portal returned an error page.",
         code: "UPSTREAM_ERROR",
       };
-      return NextResponse.json(errPayload, { status: 502 });
+      return NextResponse.json(errPayload, {
+        status: 502,
+        headers: { "Cache-Control": "no-store" },
+      });
     }
 
     let parsed: any = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
@@ -87,7 +90,7 @@ export const GET = async (req: NextRequest) => {
       if (parsed.status === "ERROR") {
         if (isNoRecordMessage(parsed.message)) {
           const empty: ApiSuccessResponse<StdRC[]> = { success: true, data: [] };
-          return NextResponse.json(empty);
+          return NextResponse.json(empty, { headers: { "Cache-Control": "no-store" } });
         }
         throw new Error(parsed.message || "Failed to fetch appearing list");
       }
@@ -103,7 +106,7 @@ export const GET = async (req: NextRequest) => {
       data,
     };
 
-    return NextResponse.json(successPayload);
+    return NextResponse.json(successPayload, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     const axiosErr = err as AxiosError;
 

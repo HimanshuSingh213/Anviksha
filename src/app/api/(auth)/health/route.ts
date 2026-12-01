@@ -1,11 +1,11 @@
-import { ApiSuccessResponse } from "@/types/ApiResponse";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-export const GET = async (req: NextRequest) => {
-    return NextResponse.json<ApiSuccessResponse>({
-        success: true,
-        data: {
-            timestamp: Date.now(),
-        }
-    }, { status: 200});
-}
+export const GET = async () => {
+  return NextResponse.json(
+    { success: true },
+    {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    }
+  );
+};

@@ -16,6 +16,7 @@ import type { ApiErrorResponse, ApiSuccessResponse } from "@/types/ApiResponse";
 export default function DashboardPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const result = useResultStore((state) => state.result);
@@ -51,9 +52,12 @@ export default function DashboardPage() {
 
       if (apiErr && !apiErr.success) {
         if (apiErr.code === "SESSION_EXPIRED") {
+          document.cookie = "auth_session=; Max-Age=0; path=/";
           clearResult();
           clearRC();
-          router.push("/login?expired=true");
+          sessionStorage.removeItem("anviksha-result-storage");
+          sessionStorage.removeItem("anviksha-rc-storage");
+          router.replace("/login?expired=true");
           return;
         }
         const fallback: Record<string, string> = {
@@ -74,9 +78,21 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const hasAuthCookie = document.cookie.split("; ").some((c) => c.startsWith("auth_session="));
-    if (!result && hasAuthCookie) fetchResults();
+
+    if (!hasAuthCookie) {
+      const hadCache = Boolean(result || useRCStore.getState().papers);
+      clearResult();
+      clearRC();
+      sessionStorage.removeItem("anviksha-result-storage");
+      sessionStorage.removeItem("anviksha-rc-storage");
+      router.replace(hadCache ? "/login?expired=true" : "/login");
+      return;
+    }
+
+    setAuthorized(true);
+    if (!result) fetchResults();
     else setLoading(false);
-  }, [result, fetchResults]);
+  }, [result, fetchResults, clearResult, clearRC, router]);
 
   if (failed && !engine) {
     return (
@@ -94,6 +110,7 @@ export default function DashboardPage() {
     );
   }
 
+  if (!authorized) return null;
   if (loading || !engine) return <Skeleton />;
 
   return <DashboardView engine={engine} />;
