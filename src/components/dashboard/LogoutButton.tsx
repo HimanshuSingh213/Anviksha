@@ -4,13 +4,9 @@ import axios from "axios";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import useResultStore from "@/store/result-store";
-import useRCStore from "@/store/rc-store";
 
 export function LogoutButton() {
   const router = useRouter();
-  const clearResult = useResultStore((state) => state.clearResult);
-  const clearRC = useRCStore((state) => state.clearRC);
 
   const handleLogout = async () => {
     try {
@@ -20,8 +16,6 @@ export function LogoutButton() {
       toast.error("Failed to log out");
     } finally {
       document.cookie = "auth_session=; Max-Age=0; path=/";
-      clearResult();
-      clearRC();
       sessionStorage.removeItem("anviksha-result-storage");
       sessionStorage.removeItem("anviksha-rc-storage");
       router.replace("/login");

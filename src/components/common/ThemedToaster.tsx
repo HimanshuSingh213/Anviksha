@@ -17,5 +17,13 @@ export default function ThemedToaster() {
     return () => window.removeEventListener("theme-change", syncTheme);
   }, []);
 
-  return <Toaster theme={theme} position="bottom-right" richColors />;
+  return (
+    <Toaster
+      theme={theme}
+      position="bottom-right"
+      offset={{ bottom: 96 }}
+      mobileOffset={{ bottom: 80 }}
+      richColors
+    />
+  );
 }

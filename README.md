@@ -1,7 +1,7 @@
 # Anviksha | GGSIPU Result Wrapper & Academic Analytics
 
 [![Live App](https://img.shields.io/badge/Live_App-anviksha--result.vercel.app-000000?style=flat&logo=vercel&logoColor=white)](https://anviksha-result.vercel.app)
-[![Version](https://img.shields.io/badge/Version-v3.1.2-8A6D1F?style=flat)]()
+[![Version](https://img.shields.io/badge/Version-v3.1.3-8A6D1F?style=flat)]()
 [![Next.js](https://img.shields.io/badge/Next.js-16.2-000000?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2-23272F?style=flat&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)

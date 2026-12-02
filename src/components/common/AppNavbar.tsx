@@ -51,14 +51,21 @@ export default function AppNavbar() {
             const hadCachedData = Boolean(
                 useResultStore.getState().result || useRCStore.getState().papers
             );
+            // sessionStorage is already removed by LogoutButton on manual logout, so only timeout triggers the toast.
+            const hadStorageCache = Boolean(
+                sessionStorage.getItem("anviksha-result-storage") ||
+                    sessionStorage.getItem("anviksha-rc-storage")
+            );
             if (hadCachedData) {
                 useResultStore.getState().clearResult();
                 useRCStore.getState().clearRC();
                 sessionStorage.removeItem("anviksha-result-storage");
                 sessionStorage.removeItem("anviksha-rc-storage");
-                toast.error("Session timed out. Please log in again.", {
-                    id: "session-timeout-toast",
-                });
+                if (hadStorageCache) {
+                    toast.error("Session timed out. Please log in again.", {
+                        id: "session-timeout-toast",
+                    });
+                }
                 router.refresh();
             }
         }
