@@ -1,7 +1,7 @@
 export interface ApiErrorResponse {
     success: false;
     error: string;
-    code: 'SESSION_EXPIRED' | 'INVALID_CREDENTIALS' | 'INVALID_CAPTCHA' | 'UPSTREAM_ERROR' | 'NETWORK_ERROR' | 'VALIDATION_ERROR' | 'RATE_LIMITED' | 'UNKNOWN';
+    code: 'SESSION_EXPIRED' | 'INVALID_CREDENTIALS' | 'INVALID_CAPTCHA' | 'FEATURE_UNAVAILABLE' | 'UPSTREAM_ERROR' | 'NETWORK_ERROR' | 'VALIDATION_ERROR' | 'RATE_LIMITED' | 'UNKNOWN';
     expired?: boolean;
     locked?: boolean;
     attemptsLeft?: number;

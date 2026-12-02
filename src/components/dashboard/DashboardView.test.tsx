@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import DashboardView from "./DashboardView";
 import { analyzeResult } from "@/lib/academic/academic-engine";
+import useRCStore from "@/store/rc-store";
 
 vi.mock("./PixelAvatar", () => ({
   default: () => <div data-testid="pixel-avatar" />,
@@ -26,7 +27,14 @@ const ROWS = [
 ];
 
 describe("DashboardView", () => {
+  beforeEach(() => {
+    useRCStore.getState().clearRC();
+  });
+
   it("shows the no-results card when nothing is declared", () => {
+    useRCStore.getState().setPapers([
+      { nrollno: "12716403226", stname: "SAKET JHA", euno: 1, papercode: "ETCS-101", papername: "PROGRAMMING IN C", fee: 0 },
+    ]);
     const engine = analyzeResult({ stprofile: PROFILE, stresult: [] });
     render(<DashboardView engine={engine} />);
 
@@ -35,6 +43,13 @@ describe("DashboardView", () => {
 
     const rcLinks = screen.getAllByRole("link", { name: /view appearing list/i });
     expect(rcLinks.some((link) => link.getAttribute("href") === "/rc")).toBe(true);
+  });
+
+  it("hides Appearing List links when rc store has no papers", () => {
+    const engine = analyzeResult({ stprofile: PROFILE, stresult: [] });
+    render(<DashboardView engine={engine} />);
+
+    expect(screen.queryByRole("link", { name: /view appearing list/i })).toBeNull();
   });
 
   it("renders the results table when subjects exist", () => {

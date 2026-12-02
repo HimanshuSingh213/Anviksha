@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ export default function RCPage() {
   const [papers, setPapers] = useState<StdRC[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const fetchAppearingList = useCallback(async () => {
@@ -32,6 +34,10 @@ export default function RCPage() {
       const apiErr = (err as AxiosError<ApiErrorResponse>).response?.data;
 
       if (apiErr && !apiErr.success) {
+        if (apiErr.code === "FEATURE_UNAVAILABLE") {
+          setUnavailable(true);
+          return;
+        }
         if (apiErr.code === "SESSION_EXPIRED") {
           document.cookie = "auth_session=; Max-Age=0; path=/";
           useResultStore.getState().clearResult();
@@ -82,6 +88,23 @@ export default function RCPage() {
 
   if (!authorized) return null;
   if (loading) return <Skeleton />;
+
+  if (unavailable) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-start justify-center gap-4 px-4 sm:px-6">
+        <h1 className="text-2xl font-semibold tracking-[-0.02em]">Appearing List is currently closed</h1>
+        <p className="text-sm text-foreground-secondary">
+          GGSIPU has temporarily removed the Appearing List from the examination portal.
+        </p>
+        <Link
+          href="/dashboard"
+          className="rounded-md border border-border-strong bg-surface px-5 py-2.5 font-mono text-[13px] font-semibold text-foreground-secondary transition-colors hover:border-gold-border hover:text-gold"
+        >
+          Back to Dashboard
+        </Link>
+      </main>
+    );
+  }
 
   if (failed && !papers) {
     return (

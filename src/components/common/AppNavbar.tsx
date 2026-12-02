@@ -65,7 +65,9 @@ export default function AppNavbar() {
     }, [pathname, router]);
 
     const loggedIn = isAuthenticated;
-    
+    const showRC = useRCStore((state) => state.papers !== null);
+    const dashboardTabs = DASHBOARD_TABS.filter((tab) => tab.href !== "/rc" || showRC);
+
     const isDashboard =
         pathname === "/dashboard" ||
         pathname.startsWith("/dashboard/") ||
@@ -74,7 +76,7 @@ export default function AppNavbar() {
     const isStandalonePage = pathname === "/notices" || pathname === "/report" || pathname === "/calculations";
 
     // Dashboard shows tabs, standalone shows its trio, login shows none, everywhere else shows section links.
-    const middleLinks = isDashboard ? DASHBOARD_TABS : isStandalonePage ? STANDALONE_LINKS : PUBLIC_LINKS;
+    const middleLinks = isDashboard ? dashboardTabs : isStandalonePage ? STANDALONE_LINKS : PUBLIC_LINKS;
     const authHref = loggedIn ? "/dashboard" : "/login";
     const authLabel = loggedIn ? "Dashboard" : "Sign in";
 
@@ -107,7 +109,7 @@ export default function AppNavbar() {
 
                 <nav aria-label="Primary" className="hidden items-center gap-1 font-mono text-xs font-semibold lg:flex">
                     {isDashboard ? (
-                        DASHBOARD_TABS.map((tab) => {
+                        dashboardTabs.map((tab) => {
                             const isActive = pathname === tab.href;
                             return (
                                 <Link

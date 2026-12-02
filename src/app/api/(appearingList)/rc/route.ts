@@ -45,6 +45,29 @@ export const GET = async (req: NextRequest) => {
 
     const lower = typeof res.data === "string" ? res.data.toLowerCase() : "";
     const isHtml = lower.includes("<html") || lower.includes("<!doctype");
+
+    // GGSIPU returns 401 {"status":"ERROR","message":"Service not Authorized"} when RC is disabled.
+    const isServiceDisabled =
+      res.status === 404 ||
+      lower.includes("not authorized") ||
+      (typeof res.data === "object" &&
+        res.data !== null &&
+        String((res.data as { message?: unknown }).message ?? "")
+          .toLowerCase()
+          .includes("not authorized"));
+
+    if (isServiceDisabled) {
+      const errPayload: ApiErrorResponse = {
+        success: false,
+        error: "Appearing List is currently closed on GGSIPU.",
+        code: "FEATURE_UNAVAILABLE",
+      };
+      return NextResponse.json(errPayload, {
+        status: 404,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+
     const isLoginHtml = isHtml && (lower.includes('name="passwd"') || lower.includes("/web/login"));
     const sessionExpired =
       res.status === 401 ||

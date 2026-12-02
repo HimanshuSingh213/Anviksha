@@ -197,46 +197,46 @@ export default function SystemStatusStrip({
     };
   }, [shownVisible]);
 
-  // Colors come from globals.css only.
+  // Fixed banner colors so light/dark theme switches don't alter the status strip.
   const theme =
     shownStatus === "Operational"
       ? {
-        bar: "bg-grade-excellent",
-        text: "text-surface-deep",
-        chip: "bg-surface-deep/15 text-surface-deep",
-        dot: "bg-surface-deep",
-        ping: "bg-surface-deep/50",
-        edge: "border-surface-deep/25",
-        glow: "shadow-[0_12px_44px_var(--grade-excellent-border)]",
+        bar: "bg-[#34b37a]",
+        text: "text-[#020204]",
+        chip: "bg-[#020204]/15 text-[#020204]",
+        dot: "bg-[#020204]",
+        ping: "bg-[#020204]/50",
+        edge: "border-[#020204]/25",
+        glow: "shadow-[0_12px_44px_rgba(52,179,122,0.35)]",
       }
       : shownStatus === "Slow"
         ? {
-          bar: "bg-grade-average",
-          text: "text-surface-deep",
-          chip: "bg-surface-deep/15 text-surface-deep",
-          dot: "bg-surface-deep",
-          ping: "bg-surface-deep/50",
-          edge: "border-surface-deep/25",
-          glow: "shadow-[0_12px_44px_var(--grade-average-border)]",
+          bar: "bg-[#e0a639]",
+          text: "text-[#020204]",
+          chip: "bg-[#020204]/15 text-[#020204]",
+          dot: "bg-[#020204]",
+          ping: "bg-[#020204]/50",
+          edge: "border-[#020204]/25",
+          glow: "shadow-[0_12px_44px_rgba(224,166,57,0.35)]",
         }
         : shownStatus === "Offline"
           ? {
-            bar: "bg-grade-fail",
-            text: "text-foreground",
-            chip: "bg-surface-deep/25 text-foreground",
-            dot: "bg-foreground",
-            ping: "bg-foreground/60",
-            edge: "border-surface-deep/40",
-            glow: "shadow-[0_12px_48px_var(--grade-fail-border)]",
+            bar: "bg-[#e1504b]",
+            text: "text-[#f2efea]",
+            chip: "bg-[#020204]/25 text-[#f2efea]",
+            dot: "bg-[#f2efea]",
+            ping: "bg-[#f2efea]/60",
+            edge: "border-[#020204]/40",
+            glow: "shadow-[0_12px_48px_rgba(225,80,75,0.35)]",
           }
           : {
-            bar: "bg-cat-blue",
-            text: "text-foreground",
-            chip: "bg-surface-deep/15 text-foreground",
-            dot: "bg-foreground",
-            ping: "bg-foreground/60",
-            edge: "border-surface-deep/25",
-            glow: "shadow-[0_12px_44px_var(--cat-blue-border)]",
+            bar: "bg-[#4c8dda]",
+            text: "text-[#f2efea]",
+            chip: "bg-[#020204]/15 text-[#f2efea]",
+            dot: "bg-[#f2efea]",
+            ping: "bg-[#f2efea]/60",
+            edge: "border-[#020204]/25",
+            glow: "shadow-[0_12px_44px_rgba(76,141,218,0.35)]",
           };
 
   // Latency only shows when the server answered in time.
@@ -294,7 +294,7 @@ export default function SystemStatusStrip({
             className="anviksha-status-stripes pointer-events-none absolute inset-0 opacity-25"
             style={{
               backgroundImage:
-                "repeating-linear-gradient(-55deg, var(--surface-deep) 0 14px, transparent 14px 28px)",
+                "repeating-linear-gradient(-55deg, #020204 0 14px, transparent 14px 28px)",
               backgroundSize: "28px 100%",
               animation: "anviksha-status-stripes 1.1s linear infinite",
             }}
@@ -304,7 +304,7 @@ export default function SystemStatusStrip({
         {(shownStatus === "Slow" || shownStatus === "Offline") && (
           <span
             aria-hidden="true"
-            className="anviksha-status-sheen pointer-events-none absolute inset-y-0 w-1/3 bg-linear-to-r from-transparent via-foreground/50 to-transparent"
+            className="anviksha-status-sheen pointer-events-none absolute inset-y-0 w-1/3 bg-linear-to-r from-transparent via-[#f2efea]/50 to-transparent"
             style={{
               animation: "anviksha-status-sheen 2.2s ease-in-out infinite",
             }}

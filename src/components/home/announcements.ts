@@ -9,14 +9,6 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
-    id: "appearing-list-launch",
-    badge: "New",
-    title: "Your appearing list is now in Anviksha",
-    body: "Sign in and open the Appearing List tab to see every paper you are appearing in this semester, pulled live from the university exam portal along with the fee details.",
-    deadline: "2027-01-04",
-    cta: { label: "Open appearing list", href: "/rc" },
-  },
-  {
     id: "theme-toggle-launch",
     badge: "New",
     title: "Light & Dark Themes are now available",

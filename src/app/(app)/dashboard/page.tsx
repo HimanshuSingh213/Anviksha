@@ -43,7 +43,7 @@ export default function DashboardPage() {
               }
             })
             .catch(() => {
-              // fail silently in background
+              // Keep papers null when unavailable or closed
             });
         }
       }

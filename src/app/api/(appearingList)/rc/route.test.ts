@@ -116,6 +116,38 @@ describe("API Route: /api/rc", () => {
     expect(data.code).toBe("SESSION_EXPIRED");
   });
 
+  it("returns 404 FEATURE_UNAVAILABLE without clearing cookies when GGSIPU returns Service not Authorized", async () => {
+    mockAxios.get.mockResolvedValue({
+      status: 401,
+      data: JSON.stringify({ status: "ERROR", message: "Service not Authorized" }),
+    });
+
+    const req = createRequest({ JSESSIONID: "valid-session" });
+    const response = await rcHandler(req);
+    const data = await response.json();
+
+    expect(response.status).toBe(404);
+    expect(data.success).toBe(false);
+    expect(data.code).toBe("FEATURE_UNAVAILABLE");
+    const setCookies = response.headers.getSetCookie().join("; ");
+    expect(setCookies).not.toContain("auth_session");
+    expect(setCookies).not.toContain("JSESSIONID");
+  });
+
+  it("returns 404 FEATURE_UNAVAILABLE when upstream returns 404", async () => {
+    mockAxios.get.mockResolvedValue({
+      status: 404,
+      data: "Not Found",
+    });
+
+    const req = createRequest({ JSESSIONID: "valid-session" });
+    const response = await rcHandler(req);
+    const data = await response.json();
+
+    expect(response.status).toBe(404);
+    expect(data.code).toBe("FEATURE_UNAVAILABLE");
+  });
+
   it("returns 502 (not 401) when upstream returns a non-session HTML error page", async () => {
     mockAxios.get.mockResolvedValue({
       status: 200,
