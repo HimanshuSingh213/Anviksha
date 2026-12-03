@@ -5,6 +5,7 @@ import "./globals.css";
 import ErrorBoundary from "@/components/common/ErrorBoundary";
 import StructuredData from "@/components/common/StructuredData";
 import FloatingReportButton from "@/components/common/FloatingReportButton";
+import FloatingSimulatorButton from "@/components/common/FloatingSimulatorButton";
 import SystemStatusStrip from "@/components/common/SystemStatusStrip";
 import AppNavbar from "@/components/common/AppNavbar";
 import RouteScrollReset from "@/components/common/RouteScrollReset";
@@ -166,6 +167,7 @@ export default function RootLayout({
         <RouteScrollReset />
         <ErrorBoundary>{children}</ErrorBoundary>
         <FloatingReportButton />
+        <FloatingSimulatorButton />
         <ThemedToaster />
         <Analytics />
       </body>

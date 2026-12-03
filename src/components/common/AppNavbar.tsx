@@ -20,6 +20,7 @@ const PUBLIC_LINKS = [
     { href: "/#privacy", label: "Privacy" },
     { href: "/notices", label: "Circulars" },
     { href: "/calculations", label: "Calculation Guide" },
+    { href: "/simulator", label: "Simulator" },
 ];
 
 // Standalone pages have no homepage sections, so they link to each other plus Home.
@@ -27,6 +28,7 @@ const STANDALONE_LINKS = [
     { href: "/", label: "Home" },
     { href: "/notices", label: "Circulars" },
     { href: "/calculations", label: "Calculation Guide" },
+    { href: "/simulator", label: "Simulator" },
 ];
 
 // Primary navigation tabs for authenticated dashboard views.
@@ -80,7 +82,11 @@ export default function AppNavbar() {
         pathname.startsWith("/dashboard/") ||
         pathname === "/rc";
     const isLoginPage = pathname === "/login";
-    const isStandalonePage = pathname === "/notices" || pathname === "/report" || pathname === "/calculations";
+    const isStandalonePage =
+        pathname === "/notices" ||
+        pathname === "/report" ||
+        pathname === "/calculations" ||
+        pathname === "/simulator";
 
     // Dashboard shows tabs, standalone shows its trio, login shows none, everywhere else shows section links.
     const middleLinks = isDashboard ? dashboardTabs : isStandalonePage ? STANDALONE_LINKS : PUBLIC_LINKS;
@@ -114,7 +120,7 @@ export default function AppNavbar() {
                     />
                 </Link>
 
-                <nav aria-label="Primary" className="hidden items-center gap-1 font-mono text-xs font-semibold lg:flex">
+                <nav aria-label="Primary" className="hidden items-center gap-1.5 font-mono text-sm font-semibold lg:flex">
                     {isDashboard ? (
                         dashboardTabs.map((tab) => {
                             const isActive = pathname === tab.href;

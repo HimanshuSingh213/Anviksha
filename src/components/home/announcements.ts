@@ -9,6 +9,14 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "semester-simulator-launch",
+    badge: "New",
+    title: "Plan your target with the Semester & CGPA Simulator",
+    body: "Simulate your Ordinance 11 CGPA across semesters or leave upcoming semesters blank to calculate the exact SGPA you need to hit your target.",
+    deadline: "2027-01-04",
+    cta: { label: "Open simulator", href: "/simulator" },
+  },
+  {
     id: "theme-toggle-launch",
     badge: "New",
     title: "Light & Dark Themes are now available",
