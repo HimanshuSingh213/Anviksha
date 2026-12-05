@@ -1,5 +1,4 @@
 import type { EngineResult } from "@/types/result";
-import { p } from "framer-motion/client";
 
 export const MAX_SEMESTERS = 10;
 export const DEFAULT_CREDITS = 22;

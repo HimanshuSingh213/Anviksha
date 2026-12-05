@@ -255,6 +255,7 @@ export const ORDINANCES: Record<string, OrdinanceDefinition> = {
       percentage: true,
     },
     rules: {
+      standardMaxMarks: 100,
       gradeFromTotalMarks: {
         ruleName: "10-Point Letter Grade Scale",
         passingGrade: "P",

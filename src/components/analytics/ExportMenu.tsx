@@ -120,18 +120,39 @@ export default function ExportMenu({ availableSemesters }: Props) {
         setIsExporting(true);
         toast.info(isMaster ? "Preparing Consolidated Transcript..." : "Preparing the Marksheet for you...");
         try {
-            const canvas = await html2canvas(targetNode, {
-                scale: 2,
-                useCORS: true,
-                backgroundColor: "#ffffff",
-            });
-
-            const imgData = canvas.toDataURL("image/png");
+            const pageNodes = Array.from(targetNode.querySelectorAll<HTMLElement>("[data-pdf-page]"));
+            const pages = pageNodes.length > 0 ? pageNodes : [targetNode];
             const pdf = new jsPDF("p", "mm", "a4");
             const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+            const pageHeight = pdf.internal.pageSize.getHeight();
 
-            pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+            for (let i = 0; i < pages.length; i++) {
+                const canvas = await html2canvas(pages[i], {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff",
+                });
+
+                const imgData = canvas.toDataURL("image/png");
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+                if (i > 0) {
+                    pdf.addPage();
+                }
+
+                // Fallback slice if a single page node still exceeds one A4 page height
+                let heightLeft = pdfHeight;
+                let position = 0;
+                pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
+                heightLeft -= pageHeight;
+
+                while (heightLeft > 1) {
+                    position -= pageHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
+                    heightLeft -= pageHeight;
+                }
+            }
 
             const safeName = (engineResult?.profile?.stname || "Student").trim().replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_");
             let fileName = "";
@@ -172,13 +193,15 @@ export default function ExportMenu({ availableSemesters }: Props) {
                 />
             </div>
 
-            <div style={{ position: "absolute", left: "-9999px", top: "-9999px" }}>
-                <ConsolidatedMasterTranscript
-                    ref={masterTranscriptRef}
-                    profile={engineResult?.profile}
-                    engine={engineResult!}
-                />
-            </div>
+            {engineResult && (
+                <div style={{ position: "absolute", left: "-9999px", top: "-9999px" }}>
+                    <ConsolidatedMasterTranscript
+                        ref={masterTranscriptRef}
+                        profile={engineResult.profile}
+                        engine={engineResult}
+                    />
+                </div>
+            )}
 
             <div className="flex w-full items-center gap-2 font-mono sm:w-auto">
                 <div ref={menuRef} className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">

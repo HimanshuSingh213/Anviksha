@@ -70,8 +70,8 @@ describe("CASE 2 — strict mode without user credits ⇒ no guessed credits: 
     expect(r.analytics.division.status).toBe("VERIFIED");
     expect(r.analytics.division.value).toBeNull();
     expect(r.analytics.subjectPassRule.status).toBe("VERIFIED");
-    expect(r.analytics.averagePercentage.status).toBe("UNAVAILABLE");
-    expect(r.analytics.averagePercentage.value).toBeNull();
+    expect(r.analytics.averagePercentage.status).toBe("RESULT_DERIVED");
+    expect(r.analytics.averagePercentage.value).toBe(60);
   });
   it("promotion is UNAVAILABLE without credits — never guessed", () => {
     expect(r.analytics.promotion.status).toBe("UNAVAILABLE");
@@ -338,9 +338,9 @@ describe("safe max marks — no blind fallback to 100", () => {
     expect(getSubjectMaxMarks("UNKNOWN_MEDICAL_PAPER", "MBBS")).toBeNull();
   });
 
-  it("returns null for Ordinance 11 (variable scheme max marks) and standard 100 for Ordinance 31", () => {
-    expect(getSubjectMaxMarks("PROGRAMMING", "BTECH")).toBeNull();
-    expect(getSubjectMaxMarks("DATA STRUCTURES", "BCA")).toBeNull();
+  it("returns standard 100 for Ordinance 11 (Clause 11.1(a)) and Ordinance 31", () => {
+    expect(getSubjectMaxMarks("PROGRAMMING", "BTECH")).toBe(100);
+    expect(getSubjectMaxMarks("DATA STRUCTURES", "BCA")).toBe(100);
     expect(getSubjectMaxMarks("ANATOMY", "BPT")).toBe(100);
   });
 });
@@ -477,7 +477,7 @@ describe("Requirement 15 — Statutory Verification Suite", () => {
   });
 
   it("f) Unknown max marks remain null and yield UNAVAILABLE status", () => {
-    expect(getSubjectMaxMarks("SPECIAL_PROJECT", "BTECH")).toBeNull();
+    expect(getSubjectMaxMarks("UNKNOWN_MEDICAL_PAPER", "MBBS")).toBeNull();
     expect(getSubjectMaxMarks("CUSTOM_PAPER", undefined)).toBeNull();
   });
 

@@ -351,7 +351,8 @@ export function evaluateSubjectGrade(
           value: isPassed ? calculated.value : "F",
           point: isPassed ? calculated.point : 0,
         },
-        gradePointUsedForGpa: calculated.point,
+        // failed papers score 0 points (still counted in the CGPA denominator)
+        gradePointUsedForGpa: isPassed ? calculated.point : 0,
       };
     }
   }

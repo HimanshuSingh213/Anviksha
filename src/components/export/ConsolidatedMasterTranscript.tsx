@@ -74,7 +74,6 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                     obtainedMarks: p.obtainedMarks,
                     maxMarks: p.totalMaxMarks,
                     backlogs: p.backlogCount,
-                    status: p.backlogCount === 0 ? "PASS" : `BACK (${p.backlogCount})`,
                 };
             });
 
@@ -125,26 +124,31 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
 
                 <div className="relative z-10 space-y-4">
                     {/* Top Header */}
-                    <div className="border-b-2 border-black pb-3">
-                        <div className="flex items-center justify-between text-[9px] uppercase tracking-widest text-neutral-500 font-mono mb-1">
-                            <span>Guru Gobind Singh Indraprastha University</span>
-                            <span>Date of Generation: {currentDate}</span>
+                    <div className="text-center border-b-2 border-black pb-3 space-y-1">
+                        <div className="flex items-center justify-between font-sans mb-1 text-[10.5px]">
+                            <span className="uppercase tracking-widest text-neutral-600 font-medium">
+                                Prepared with <strong className="text-black font-bold">Anviksha</strong>
+                            </span>
+                            <span className="font-mono font-bold text-[#c9a961] bg-[#060608] px-2 py-0.5 rounded text-[10px]">
+                                {process.env.NEXT_PUBLIC_APP_URL || "https://anviksha-result.vercel.app"}
+                            </span>
                         </div>
-                        <div className="text-center space-y-0.5">
-                            <h1 className="text-xl font-extrabold uppercase tracking-tight text-black font-sans">
-                                Consolidated Academic Transcript
-                            </h1>
-                            <p className="text-[11px] font-medium text-neutral-600 uppercase tracking-wider font-mono">
-                                Cumulative Performance & Academic Standing ({ordinanceLabel})
-                            </p>
-                        </div>
+                        <h1 className="text-2xl font-bold uppercase tracking-wider text-black">
+                            Consolidated Academic Transcript
+                        </h1>
+                        <p className="text-xs text-neutral-600 font-sans italic">
+                            Cumulative Performance & Academic Standing ({ordinanceLabel}) • Generated {currentDate}
+                        </p>
+                        <p className="text-xs font-bold text-black uppercase tracking-wide pt-0.5">
+                            {profile?.prgname || "Bachelor of Technology"}
+                        </p>
                     </div>
 
                     {/* Student Metadata Box */}
-                    <div className="bg-neutral-50 border border-neutral-800 rounded p-3.5 text-[11px] font-mono grid grid-cols-2 gap-x-8 gap-y-2">
+                    <div className="bg-transparent border border-neutral-800 rounded p-3.5 text-[11px] font-mono grid grid-cols-2 gap-x-8 gap-y-2">
                         <div className="flex items-start gap-3 border-b border-neutral-200 pb-1.5">
                             <span className="text-neutral-500 uppercase font-semibold shrink-0 min-w-28">Student Name :</span>
-                            <span className="font-bold text-black uppercase leading-tight break-words">{profile?.stname || "N/A"}</span>
+                            <span className="font-bold text-black uppercase leading-tight wrap-break-word">{profile?.stname || "N/A"}</span>
                         </div>
                         <div className="flex items-start gap-3 border-b border-neutral-200 pb-1.5">
                             <span className="text-neutral-500 uppercase font-semibold shrink-0 min-w-28">Enrollment No :</span>
@@ -152,7 +156,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                         </div>
                         <div className="flex items-start gap-3 border-b border-neutral-200 pb-1.5">
                             <span className="text-neutral-500 uppercase font-semibold shrink-0 min-w-28">Program :</span>
-                            <span className="font-bold text-black leading-tight break-words">{profile?.prgname || "B.Tech"} {profile?.prgcode ? `(${profile.prgcode})` : ""}</span>
+                            <span className="font-bold text-black leading-tight wrap-break-word">{profile?.prgname || "B.Tech"} {profile?.prgcode ? `(${profile.prgcode})` : ""}</span>
                         </div>
                         <div className="flex items-start gap-3 border-b border-neutral-200 pb-1.5">
                             <span className="text-neutral-500 uppercase font-semibold shrink-0 min-w-28">Batch / Year :</span>
@@ -160,7 +164,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                         </div>
                         <div className="col-span-2 flex items-start gap-3 pt-0.5">
                             <span className="text-neutral-500 uppercase font-semibold shrink-0 min-w-28">Institution :</span>
-                            <span className="font-bold text-black leading-snug break-words">{profile?.iname || "GGSIPU Affiliated College"}</span>
+                            <span className="font-bold text-black leading-snug wrap-break-word">{profile?.iname || "GGSIPU Affiliated College"}</span>
                         </div>
                     </div>
 
@@ -176,7 +180,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                         <table className="w-full text-[11px] font-mono border-collapse border border-black text-center print:break-inside-auto">
                             <caption className="sr-only">Official GGSIPU Semester-wise Academic Evaluation Matrix</caption>
                             <thead className="print:table-header-group">
-                                <tr className="bg-neutral-900 text-white uppercase text-[9.5px] font-bold tracking-wider">
+                                <tr className="bg-transparent text-black uppercase text-[9.5px] font-bold tracking-wider">
                                     <th scope="col" className="border border-black p-2 text-left">Semester</th>
                                     <th scope="col" className="border border-black p-2">Subjects</th>
                                     <th scope="col" className="border border-black p-2">Credits Offered</th>
@@ -185,12 +189,12 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                                     <th scope="col" className="border border-black p-2">
                                         {gpaColumnLabel === "SGPA" ? "SGPA / %" : gpaColumnLabel}
                                     </th>
-                                    <th scope="col" className="border border-black p-2">Status</th>
+                                    <th scope="col" className="border border-black p-2">Backlogs</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {semesterSummaries.map((sem, idx) => (
-                                    <tr key={idx} className={`print:break-inside-avoid ${idx % 2 === 0 ? "bg-white" : "bg-neutral-50"}`}>
+                                    <tr key={idx} className={`print:break-inside-avoid`}>
                                         <th scope="row" className="border border-black p-2 text-left font-bold text-black">
                                             Semester {sem.semNum}
                                         </th>
@@ -218,14 +222,14 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
 
                     {/* Official Cumulative Summary Box */}
                     <div className="pt-2">
-                        <div className="border-2 border-black bg-neutral-50 rounded-md p-3.5 space-y-3 font-mono">
+                        <div className="border-2 border-black bg-transparent rounded-md p-3.5 space-y-3 font-mono">
                             <div className="text-[10px] font-bold uppercase tracking-widest text-neutral-700 border-b border-black pb-1.5 flex justify-between items-center">
                                 <span>Cumulative Academic Performance Summary</span>
                                 <span className="text-neutral-500 font-normal">{ordinanceLabel} Standard</span>
                             </div>
 
                             <div className="grid grid-cols-4 gap-3 text-center">
-                                <div className="p-2 border border-neutral-300 rounded bg-white">
+                                <div className="p-2 border border-neutral-300 rounded bg-transparent">
                                     <div className="text-[9px] uppercase font-bold text-neutral-500">
                                         {usesCgpa ? `Cumulative ${gpaLabel}` : "Cumulative Percentage"}
                                     </div>
@@ -239,7 +243,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                                     </div>
                                 </div>
 
-                                <div className="p-2 border border-neutral-300 rounded bg-white">
+                                <div className="p-2 border border-neutral-300 rounded bg-transparent">
                                     <div className="text-[9px] uppercase font-bold text-neutral-500">
                                         {usesCgpa ? "Equivalent %" : `Equivalent ${gpaLabel}`}
                                     </div>
@@ -255,7 +259,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                                     </div>
                                 </div>
 
-                                <div className="p-2 border border-neutral-300 rounded bg-white">
+                                <div className="p-2 border border-neutral-300 rounded bg-transparent">
                                     <div className="text-[9px] uppercase font-bold text-neutral-500">Total Credits</div>
                                     <div className="text-xl font-extrabold text-black mt-0.5 leading-none">
                                         {overallEarnedCredits} <span className="text-xs text-neutral-400 font-normal">/ {overallTotalCredits}</span>
@@ -265,7 +269,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                                     </div>
                                 </div>
 
-                                <div className="p-2 border border-neutral-300 rounded bg-white">
+                                <div className="p-2 border border-neutral-300 rounded bg-transparent">
                                     <div className="text-[9px] uppercase font-bold text-neutral-500">Academic Standing</div>
                                     <div className="text-xs font-extrabold uppercase text-black mt-1 leading-tight">
                                         {division}
@@ -279,7 +283,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                     </div>
 
                     {/* Official Notes for Verification */}
-                    <div className="bg-neutral-50 border border-neutral-300 rounded p-2.5 text-[9.5px] font-mono text-neutral-700 space-y-1">
+                    <div className="bg-transparent border border-neutral-300 rounded p-2.5 text-[9.5px] font-mono text-neutral-700 space-y-1">
                         <div className="font-bold text-black uppercase tracking-wider text-[10px]">
                             Evaluation & Conversion Guidelines:
                         </div>
