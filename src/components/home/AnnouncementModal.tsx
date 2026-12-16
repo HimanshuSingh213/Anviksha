@@ -107,6 +107,7 @@ export default function AnnouncementModal() {
               {current.cta && (
                 <Link
                   href={current.cta.href}
+                  prefetch={false}
                   onClick={handleClose}
                   className="group mt-3 inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-gold transition-colors hover:text-gold-bright"
                 >

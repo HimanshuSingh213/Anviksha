@@ -82,6 +82,7 @@ export const LoginForm = () => {
                     useIMStore.getState().setAvailable(res.data.data.features.internalMarks);
                 }
                 toast.success("Logged In Successfully!");
+                router.refresh();
                 router.push("/dashboard");
             }
         } catch (err: any) {

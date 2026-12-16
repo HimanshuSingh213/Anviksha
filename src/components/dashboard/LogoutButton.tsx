@@ -19,6 +19,7 @@ export function LogoutButton() {
       sessionStorage.removeItem("anviksha-result-storage");
       sessionStorage.removeItem("anviksha-rc-storage");
       sessionStorage.removeItem("anviksha-im-storage");
+      router.refresh();
       router.replace("/login");
     }
   };

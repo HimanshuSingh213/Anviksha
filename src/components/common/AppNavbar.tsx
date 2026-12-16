@@ -139,6 +139,7 @@ export default function AppNavbar() {
                                 <Link
                                     key={tab.label}
                                     href={tab.href}
+                                    prefetch={false}
                                     aria-current={isActive ? "page" : undefined}
                                     className={`whitespace-nowrap px-2 xl:px-3 py-2 transition-colors ${isActive ? "text-foreground" : "text-foreground-secondary hover:text-foreground"}`}
                                 >
@@ -223,6 +224,7 @@ export default function AppNavbar() {
                     ) : (
                         <Link
                             href={authHref}
+                            prefetch={false}
                             className="hidden sm:inline-flex items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 py-2 font-mono text-xs font-semibold whitespace-nowrap text-foreground-secondary transition-colors hover:border-gold-border hover:text-gold"
                         >
                             {authLabel}
@@ -276,6 +278,7 @@ export default function AppNavbar() {
                                 <Link
                                     key={link.label}
                                     href={link.href}
+                                    prefetch={isDashboard ? false : undefined}
                                     onClick={() => setOpen(false)}
                                     aria-current={pathname === link.href ? "page" : undefined}
                                     className="block border-b border-border-subtle py-3.5 font-mono text-xs font-semibold text-foreground-secondary transition-colors hover:text-gold"
@@ -303,6 +306,7 @@ export default function AppNavbar() {
                             ) : isLoginPage ? null : (
                                 <Link
                                     href={authHref}
+                                    prefetch={false}
                                     onClick={() => setOpen(false)}
                                     className="block py-3.5 font-mono text-xs font-semibold text-gold"
                                 >

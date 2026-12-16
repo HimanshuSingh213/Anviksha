@@ -93,6 +93,7 @@ export default function DashboardView({ engine }: { engine: EngineResult }) {
                 {showRC && (
                   <Link
                     href="/rc"
+                    prefetch={false}
                     className="group inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-foreground bg-foreground px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-background transition-opacity hover:opacity-90"
                   >
                     <ClipboardList size={14} aria-hidden="true" />
@@ -103,6 +104,7 @@ export default function DashboardView({ engine }: { engine: EngineResult }) {
                 {showIM && (
                   <Link
                     href="/im"
+                    prefetch={false}
                     className={`group inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                       showRC
                         ? "border-border-strong bg-surface text-foreground-secondary hover:border-gold-border hover:text-gold"
@@ -127,6 +129,7 @@ export default function DashboardView({ engine }: { engine: EngineResult }) {
             {showRC && (
               <Link
                 href="/rc"
+                prefetch={false}
                 className="group inline-flex w-full sm:w-auto items-center justify-center gap-2.5 whitespace-nowrap rounded-md border border-border-strong bg-surface px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-foreground-secondary transition-colors duration-200 hover:border-gold-border hover:text-gold text-center"
               >
                 <ClipboardList size={15} aria-hidden="true" />
@@ -137,6 +140,7 @@ export default function DashboardView({ engine }: { engine: EngineResult }) {
             {showIM && (
               <Link
                 href="/im"
+                prefetch={false}
                 className="group inline-flex w-full sm:w-auto items-center justify-center gap-2.5 whitespace-nowrap rounded-md border border-border-strong bg-surface px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-foreground-secondary transition-colors duration-200 hover:border-gold-border hover:text-gold text-center"
               >
                 <ClipboardCheck size={15} aria-hidden="true" />
