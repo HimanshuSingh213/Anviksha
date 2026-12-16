@@ -85,6 +85,36 @@ function extractErrorFromHtml(html: string): { message: string; attemptsLeft?: n
   };
 }
 
+// Inspects post-login studenthome HTML for portal-enabled buttons without blocking login on errors.
+async function detectPortalFeatures(sessionId: string): Promise<{ internalMarks: boolean } | undefined> {
+  try {
+    const homeRes = await axios.get(`${BASE_URL}/web/student/studenthome`, {
+      headers: {
+        Cookie: `JSESSIONID=${sessionId}`,
+        Accept: "text/html",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        Referer: `${BASE_URL}/web/`,
+      },
+      timeout: 5000,
+      validateStatus: (status) => status === 200,
+    });
+
+    const html = typeof homeRes?.data === "string" ? homeRes.data : "";
+    if (!html || (!html.includes("searchForm") && !html.includes("stdata.js"))) {
+      return undefined;
+    }
+
+    const internalMarks =
+      html.includes('id="btnIntMarks"') ||
+      html.includes("id='btnIntMarks'") ||
+      html.includes("student_im.js");
+
+    return { internalMarks };
+  } catch {
+    return undefined;
+  }
+}
+
 export const POST = async (req: NextRequest) => {
   // Anti-abuse: block direct browser navigation and cross-origin requests
   const fetchSite = req.headers.get("sec-fetch-site");
@@ -182,13 +212,15 @@ export const POST = async (req: NextRequest) => {
       return NextResponse.json(errPayload, { status: errorInfo.locked ? 403 : 401 });
     }
 
-    const payload: ApiSuccessResponse<{ message: string }> = {
+    const activeSessionId = newSessionId || sessionId;
+    const features = await detectPortalFeatures(activeSessionId);
+
+    const payload: ApiSuccessResponse<{ message: string; features?: { internalMarks: boolean } }> = {
       success: true,
-      data: { message: "Authenticated successfully" },
+      data: features ? { message: "Authenticated successfully", features } : { message: "Authenticated successfully" },
     };
 
     const response = NextResponse.json(payload);
-    const activeSessionId = newSessionId || sessionId;
 
     response.cookies.set("JSESSIONID", activeSessionId, {
       httpOnly: true,

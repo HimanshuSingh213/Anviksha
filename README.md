@@ -1,12 +1,12 @@
 # Anviksha | GGSIPU Result Wrapper & Academic Analytics
 
 [![Live App](https://img.shields.io/badge/Live_App-anviksha--result.vercel.app-000000?style=flat&logo=vercel&logoColor=white)](https://anviksha-result.vercel.app)
-[![Version](https://img.shields.io/badge/Version-v3.2.1-8A6D1F?style=flat)]()
+[![Version](https://img.shields.io/badge/Version-v3.3.0-8A6D1F?style=flat)]()
 [![Next.js](https://img.shields.io/badge/Next.js-16.2-000000?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2-23272F?style=flat&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-0B1120?style=flat&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
-[![Vitest](https://img.shields.io/badge/Vitest-132_Tests_Passing-1E293B?style=flat&logo=vitest&logoColor=FCC72B)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-147_Tests_Passing-1E293B?style=flat&logo=vitest&logoColor=FCC72B)](https://vitest.dev/)
 [![Security](https://img.shields.io/badge/Security-Zero--Storage_Proxy-064E3B?style=flat&logo=auth0&logoColor=34D399)]()
 
 ## Overview
@@ -52,7 +52,7 @@ Rather than showing only a raw table of marks, Anviksha interprets result data t
 1. **Zero-Storage Privacy** — Credentials, marks, and personal data are proxied, never persisted. There is no database anywhere in the stack.
 2. **Honesty Over Guesswork** — Every calculated metric carries a verification state: `VERIFIED` (statutory rule confirmed), `RESULT_DERIVED` (computed directly from official marks), `WARNING` (depends on estimated/user credits), `NOT_APPLICABLE` (the programme's ordinance doesn't define it), `UNAVAILABLE` (withheld rather than guessed), or `AMBIGUOUS` (programme framework unclear).
 3. **Fail-Closed Rendering** — If a programme's rules aren't verified, analytics aren't shown — Ordinance-11-shaped math is never silently applied to a medical or allied-health programme where it doesn't belong.
-4. **Tested Evolution** — The engine (`src/lib/academic/`) is type-checked and unit-tested (108 automated tests) and grows as ordinance verification progresses.
+4. **Tested Evolution** — The engine (`src/lib/academic/`) is type-checked and unit-tested (`147` automated tests across 13 suites) and grows as ordinance verification progresses.
 
 ---
 
@@ -62,8 +62,8 @@ Rather than showing only a raw table of marks, Anviksha interprets result data t
 - **Direct Server Proxy:** Credentials and results are relayed through Next.js Route Handlers straight to the official university endpoints (`/web/login`, `/web/Logout`, `/web/student/search`, `/web/captcha`).
 - **SHA-256 Password Hashing:** The password is hashed with the captcha salt (`sha256(password + captcha)`) before leaving — mirroring the portal's own behaviour, so no plaintext password travels.
 - **Ephemeral Sessions:** The upstream `JSESSIONID` is captured server-side and stored in `HttpOnly` cookies scoped to `/api`, expiring after one hour or on logout.
-- **Middleware Guard (`src/proxy.ts`):** Protects `/dashboard`, `/rc`, and `/api/result`, redirecting expired sessions to `/login?expired=true` and preventing logged-in users from re-entering the login page.
-- **Full-Fetch Strategy (`euno=100`):** All semester results are fetched in a single upstream call at login.
+- **Middleware Guard (`src/proxy.ts`):** Protects `/dashboard`, `/rc`, `/im`, `/api/result`, `/api/rc`, and `/api/im`, redirecting expired sessions to `/login?expired=true` and preventing logged-in users from re-entering the login page.
+- **Full-Fetch & Portal Feature Detection:** Fetches semester results (`euno=100`), detects post-login portal switches on `/web/student/studenthome`, and conditionally loads Appearing List (`/rc`) and Internal Marks (`/im`) only while active on GGSIPU.
 
 ### 2. Ordinance-Based Academic Engine (`src/lib/academic/`)
 - **Exact Ordinance 11 Arithmetic:** SGPA = Σ(Cᵢ × Gᵢ) / ΣCᵢ and CGPA across all semesters — both rounded to two decimals, exactly as Clause 13 specifies; equivalent percentage = CGPA × 10.
@@ -84,8 +84,8 @@ Rather than showing only a raw table of marks, Anviksha interprets result data t
 - **Instant Search:** Client-side keyword filtering across titles and dates with direct PDF links.
 
 ### 5. Client-Side Document Export
-- **Consolidated Academic Transcript:** Print-ready single-page record with full semester history and credit summaries — clearly marked *"UNOFFICIAL — for verification & recruitment reference"*.
-- **Semester Marksheets:** Detailed individual marksheets for print/PDF.
+- **Consolidated Academic Transcript:** A4 print-ready record with full semester history and credit summaries — clearly marked *"UNOFFICIAL — for verification & recruitment reference"*.
+- **Multi-Page Semester & Overall Marksheets:** Paginated A4 PDFs with repeated headers, watermarks, and page numbers.
 - **Zero-Server Rendering:** Generated entirely in the browser with `html2canvas-pro` + `jspdf` — exports never touch a server.
 
 ### 6. Real-Time Global System Status Indicator
@@ -199,7 +199,7 @@ Open [http://localhost:3000](http://localhost:3000). Sign in with your GGSIPU en
 anviksha/
 ├── public/                         # Static assets (icons, logos)
 ├── src/
-│   ├── proxy.ts                    # Middleware: auth guards for /dashboard, /api/result, /login
+│   ├── proxy.ts                    # Middleware: auth guards for /dashboard, /rc, /im, /api/*, /login
 │   │
 │   ├── lib/academic/               # ▸ Ordinance-based academic engine (pure TypeScript)
 │   │   ├── academic-db.ts          #   Ordinance registry: capabilities, rule bands, clause sources
@@ -216,15 +216,16 @@ anviksha/
 │   │   ├── (auth)/login/           #   Login page with captcha proxy
 │   │   ├── (app)/
 │   │   │   ├── dashboard/          #   Result overview + /dashboard/analytics deep dossier
+│   │   │   ├── rc/                 #   Appearing List (shown when active on portal)
+│   │   │   ├── im/                 #   Internal Marks / NUES viewer (shown when active)
+│   │   │   ├── simulator/          #   Ordinance 11 Semester & CGPA target simulator
 │   │   │   ├── notices/            #   Live exam circulars (15-min ISR)
 │   │   │   ├── calculations/       #   Transparent ordinance methodology guide
 │   │   │   └── report/             #   User feedback & diagnostics
-│   │   └── api/(auth)/
-│   │       ├── captcha/route.ts    #   Captcha image relay + JSESSIONID capture
-│   │       ├── health/route.ts     #   Stateless heartbeat & server responsiveness ping
-│   │       ├── login/route.ts      #   Credential proxy → upstream /web/login
-│   │       ├── logout/route.ts     #   Session destruction + upstream /web/logout
-│   │       └── result/route.ts     #   Full result fetch (euno=100) + normalization
+│   │   └── api/
+│   │       ├── (auth)/             #   captcha, health, login (+ studenthome probe), logout, result
+│   │       ├── (appearingList)/rc/ #   Appearing List proxy (/web/student/search/RC)
+│   │       └── (internalMarks)/im/ #   Internal Marks proxy (/web/student/search/IM)
 │   │
 │   ├── components/
 │   │   ├── home/                   #   Hero, engine bento, coverage, trust, FAQ/CTA sections
@@ -232,15 +233,18 @@ anviksha/
 │   │   ├── dashboard/              #   CreditTipModal, skeletons, avatar, logout
 │   │   ├── analytics/              #   Promotion, Placement, Division, Trends, Reappear,
 │   │   │                           #   ExplanationPanel, QuickStats cards
+│   │   ├── appearingList/          #   AppearingListView
+│   │   ├── internalMarks/          #   InternalMarksView
+│   │   ├── simulator/              #   SimulatorView, SimulatorChart, simulator-math
 │   │   ├── export/                 #   ConsolidatedMasterTranscript, ResultGradeSheet
 │   │   ├── notices/                #   NoticesClientView (search + categories)
-│   │   └── common/                 #   AppNavbar, SystemStatusStrip, ErrorBoundary, FloatingReport
+│   │   └── common/                 #   AppNavbar, SystemStatusStrip, ErrorBoundary, Floating buttons
 │   │
 │   ├── helpers/
 │   │   └── notices.ts              #   IPU notices fetcher & category classifier
 │   │
-│   ├── store/result-store.ts       #   Zustand: active result + custom credit overrides
-│   ├── types/                      #   StudentProfile, Result, Notice, ApiResponse types
+│   ├── store/                      #   Zustand: result-store, rc-store, im-store
+│   ├── types/                      #   Result, AppearingList, InternalMarks, Notice, ApiResponse types
 │   └── validations/                #   Zod schemas (login credentials)
 │
 ├── vercel.json                     # Vercel config (BOM region, 30s function ceiling)
@@ -336,6 +340,10 @@ npm run build         # production bundle
 | `helpers/notices.test.ts` | Notices fetching & categorization |
 | `validations/login.validation.test.ts` | Credential schema validation |
 | `app/api/(auth)/login\|result route tests` | Proxy route behaviour & error paths |
+| `app/api/(appearingList)/rc & (internalMarks)/im` | Appearing List & Internal Marks proxy + `FEATURE_UNAVAILABLE` guards |
+| `store/rc-store.test.ts & im-store.test.ts` | Session-scoped Zustand stores & availability flags |
+| `components/dashboard/DashboardView.test.tsx` | Dashboard states & conditional RC/IM links |
+| `components/simulator/simulator-math.test.ts` | Ordinance 11 target SGPA/CGPA calculations |
 
 ---
 

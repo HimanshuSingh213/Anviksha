@@ -8,8 +8,10 @@ import DashboardView from "@/components/dashboard/DashboardView";
 import Skeleton from "@/components/dashboard/Skeleton";
 import useResultStore from "@/store/result-store";
 import useRCStore from "@/store/rc-store";
+import useIMStore from "@/store/im-store";
 import type { ResultData } from "@/types/result";
 import type { StdRC } from "@/types/appearingList";
+import type { StdIM } from "@/types/internalMarks";
 import type { ApiErrorResponse, ApiSuccessResponse } from "@/types/ApiResponse";
 
 // Result loader and dashboard container
@@ -24,6 +26,7 @@ export default function DashboardPage() {
   const setResult = useResultStore((state) => state.setResult);
   const clearResult = useResultStore((state) => state.clearResult);
   const clearRC = useRCStore((state) => state.clearRC);
+  const clearIM = useIMStore((state) => state.clearIM);
 
   const fetchResults = useCallback(async () => {
     setLoading(true);
@@ -33,7 +36,7 @@ export default function DashboardPage() {
       if (res.data?.data) {
         setResult(res.data.data);
 
-        // Silently fetch and cache Appearing List (RC) in background if not yet cached
+        // Silently fetch Appearing List (RC) in background if not yet cached
         if (!useRCStore.getState().papers) {
           axios
             .get<ApiSuccessResponse<StdRC[]>>("/api/rc")
@@ -46,6 +49,20 @@ export default function DashboardPage() {
               // Keep papers null when unavailable or closed
             });
         }
+
+        // Silently fetch Internal Marks (IM) unless studenthome already reported it closed
+        if (!useIMStore.getState().marks && useIMStore.getState().available !== false) {
+          axios
+            .get<ApiSuccessResponse<StdIM[]>>("/api/im")
+            .then((imRes) => {
+              if (imRes.data?.data) {
+                useIMStore.getState().setMarks(imRes.data.data);
+              }
+            })
+            .catch(() => {
+              // Keep marks null when unavailable or closed
+            });
+        }
       }
     } catch (err) {
       const apiErr = (err as AxiosError<ApiErrorResponse>).response?.data;
@@ -55,8 +72,10 @@ export default function DashboardPage() {
           document.cookie = "auth_session=; Max-Age=0; path=/";
           clearResult();
           clearRC();
+          clearIM();
           sessionStorage.removeItem("anviksha-result-storage");
           sessionStorage.removeItem("anviksha-rc-storage");
+          sessionStorage.removeItem("anviksha-im-storage");
           router.replace("/login?expired=true");
           return;
         }
@@ -74,17 +93,21 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [clearRC, clearResult, router, setResult]);
+  }, [clearIM, clearRC, clearResult, router, setResult]);
 
   useEffect(() => {
     const hasAuthCookie = document.cookie.split("; ").some((c) => c.startsWith("auth_session="));
 
     if (!hasAuthCookie) {
-      const hadCache = Boolean(result || useRCStore.getState().papers);
+      const hadCache = Boolean(
+        result || useRCStore.getState().papers || useIMStore.getState().marks
+      );
       clearResult();
       clearRC();
+      clearIM();
       sessionStorage.removeItem("anviksha-result-storage");
       sessionStorage.removeItem("anviksha-rc-storage");
+      sessionStorage.removeItem("anviksha-im-storage");
       router.replace(hadCache ? "/login?expired=true" : "/login");
       return;
     }
@@ -92,7 +115,7 @@ export default function DashboardPage() {
     setAuthorized(true);
     if (!result) fetchResults();
     else setLoading(false);
-  }, [result, fetchResults, clearResult, clearRC, router]);
+  }, [result, fetchResults, clearResult, clearRC, clearIM, router]);
 
   if (failed && !engine) {
     return (

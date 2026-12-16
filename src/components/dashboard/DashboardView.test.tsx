@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import DashboardView from "./DashboardView";
 import { analyzeResult } from "@/lib/academic/academic-engine";
 import useRCStore from "@/store/rc-store";
+import useIMStore from "@/store/im-store";
 
 vi.mock("./PixelAvatar", () => ({
   default: () => <div data-testid="pixel-avatar" />,
@@ -29,6 +30,7 @@ const ROWS = [
 describe("DashboardView", () => {
   beforeEach(() => {
     useRCStore.getState().clearRC();
+    useIMStore.getState().clearIM();
   });
 
   it("shows the no-results card when nothing is declared", () => {
@@ -58,5 +60,20 @@ describe("DashboardView", () => {
 
     expect(screen.queryByText(/no results declared yet/i)).toBeNull();
     expect(screen.getByText(/2 subjects/)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /view internal marks/i })).toBeNull();
+  });
+
+  it("shows both Appearing List and Internal Marks links together when both stores have data", () => {
+    useRCStore.getState().setPapers([
+      { nrollno: "12716403226", stname: "SAKET JHA", euno: 1, papercode: "ETCS-101", papername: "PROGRAMMING IN C", fee: 0 },
+    ]);
+    useIMStore.getState().setMarks([
+      { nrollno: "12716403226", stname: "SAKET JHA", euno: 1, papercode: "ETCS-101", papername: "PROGRAMMING IN C", maxmarks: 40, marks: 36 },
+    ]);
+    const engine = analyzeResult({ stprofile: PROFILE, stresult: ROWS });
+    render(<DashboardView engine={engine} />);
+
+    expect(screen.getByRole("link", { name: /view appearing list/i }).getAttribute("href")).toBe("/rc");
+    expect(screen.getByRole("link", { name: /view internal marks/i }).getAttribute("href")).toBe("/im");
   });
 });

@@ -11,6 +11,7 @@ import { LogoutButton } from "@/components/dashboard/LogoutButton";
 import ThemeToggle from "@/components/common/ThemeToggle";
 import useResultStore from "@/store/result-store";
 import useRCStore from "@/store/rc-store";
+import useIMStore from "@/store/im-store";
 
 // Section links for visitors. Anchors point at the homepage, so they work from any page.
 const PUBLIC_LINKS = [
@@ -36,6 +37,7 @@ const DASHBOARD_TABS = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/dashboard/analytics", label: "Analytics" },
     { href: "/rc", label: "Appearing List" },
+    { href: "/im", label: "Internal Marks" },
 ];
 
 export default function AppNavbar() {
@@ -51,18 +53,23 @@ export default function AppNavbar() {
 
         if (!loggedInNow && !pathname.startsWith("/test")) {
             const hadCachedData = Boolean(
-                useResultStore.getState().result || useRCStore.getState().papers
+                useResultStore.getState().result ||
+                    useRCStore.getState().papers ||
+                    useIMStore.getState().marks
             );
             // sessionStorage is already removed by LogoutButton on manual logout, so only timeout triggers the toast.
             const hadStorageCache = Boolean(
                 sessionStorage.getItem("anviksha-result-storage") ||
-                    sessionStorage.getItem("anviksha-rc-storage")
+                    sessionStorage.getItem("anviksha-rc-storage") ||
+                    sessionStorage.getItem("anviksha-im-storage")
             );
             if (hadCachedData) {
                 useResultStore.getState().clearResult();
                 useRCStore.getState().clearRC();
+                useIMStore.getState().clearIM();
                 sessionStorage.removeItem("anviksha-result-storage");
                 sessionStorage.removeItem("anviksha-rc-storage");
+                sessionStorage.removeItem("anviksha-im-storage");
                 if (hadStorageCache) {
                     toast.error("Session timed out. Please log in again.", {
                         id: "session-timeout-toast",
@@ -75,12 +82,16 @@ export default function AppNavbar() {
 
     const loggedIn = isAuthenticated;
     const showRC = useRCStore((state) => state.papers !== null);
-    const dashboardTabs = DASHBOARD_TABS.filter((tab) => tab.href !== "/rc" || showRC);
+    const showIM = useIMStore((state) => state.marks !== null);
+    const dashboardTabs = DASHBOARD_TABS.filter(
+        (tab) => (tab.href !== "/rc" || showRC) && (tab.href !== "/im" || showIM)
+    );
 
     const isDashboard =
         pathname === "/dashboard" ||
         pathname.startsWith("/dashboard/") ||
-        pathname === "/rc";
+        pathname === "/rc" ||
+        pathname === "/im";
     const isLoginPage = pathname === "/login";
     const isStandalonePage =
         pathname === "/notices" ||
@@ -120,7 +131,7 @@ export default function AppNavbar() {
                     />
                 </Link>
 
-                <nav aria-label="Primary" className="hidden items-center gap-1.5 font-mono text-sm font-semibold lg:flex">
+                <nav aria-label="Primary" className="hidden items-center gap-1 xl:gap-1.5 font-mono text-xs xl:text-sm font-semibold lg:flex">
                     {isDashboard ? (
                         dashboardTabs.map((tab) => {
                             const isActive = pathname === tab.href;
@@ -129,7 +140,7 @@ export default function AppNavbar() {
                                     key={tab.label}
                                     href={tab.href}
                                     aria-current={isActive ? "page" : undefined}
-                                    className={`px-3 py-2 transition-colors ${isActive ? "text-foreground" : "text-foreground-secondary hover:text-foreground"}`}
+                                    className={`whitespace-nowrap px-2 xl:px-3 py-2 transition-colors ${isActive ? "text-foreground" : "text-foreground-secondary hover:text-foreground"}`}
                                 >
                                     {tab.label}
                                 </Link>

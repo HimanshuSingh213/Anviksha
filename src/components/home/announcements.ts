@@ -9,6 +9,14 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "internal-marks-viewer",
+    badge: "New",
+    title: "Check your Internal Assessment & NUES Marks",
+    body: "View subject-wise internal marks right after signing in whenever the Internal Marks option is active on the GGSIPU portal.",
+    deadline: "2027-01-10",
+    cta: { label: "View internal marks", href: "/im" },
+  },
+  {
     id: "semester-simulator-launch",
     badge: "New",
     title: "Plan your target with the Semester & CGPA Simulator",

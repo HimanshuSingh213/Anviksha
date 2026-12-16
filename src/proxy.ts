@@ -7,8 +7,14 @@ export default function proxy(req: NextRequest) {
     const authSession = req.cookies.get("auth_session")?.value;
     const isAuthenticated = Boolean(authSession);
 
-    const isProtectedApi = pathname.startsWith("/api/result") || pathname.startsWith("/api/rc");
-    const isProtectedPage = pathname.startsWith("/dashboard") || pathname.startsWith("/rc");
+    const isProtectedApi =
+        pathname.startsWith("/api/result") ||
+        pathname.startsWith("/api/rc") ||
+        pathname.startsWith("/api/im");
+    const isProtectedPage =
+        pathname.startsWith("/dashboard") ||
+        pathname.startsWith("/rc") ||
+        pathname.startsWith("/im");
     const isAuthPage = pathname.startsWith("/login");
 
     // Intercept protected API routes
@@ -44,8 +50,10 @@ export const config = {
     matcher: [
         "/api/result/:path*",
         "/api/rc/:path*",
+        "/api/im/:path*",
         "/dashboard/:path*",
         "/rc/:path*",
+        "/im/:path*",
         "/login",
     ],
 };

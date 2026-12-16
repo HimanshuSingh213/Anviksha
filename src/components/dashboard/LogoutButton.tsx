@@ -18,6 +18,7 @@ export function LogoutButton() {
       document.cookie = "auth_session=; Max-Age=0; path=/";
       sessionStorage.removeItem("anviksha-result-storage");
       sessionStorage.removeItem("anviksha-rc-storage");
+      sessionStorage.removeItem("anviksha-im-storage");
       router.replace("/login");
     }
   };

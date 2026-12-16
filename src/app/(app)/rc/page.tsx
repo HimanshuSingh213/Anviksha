@@ -9,6 +9,7 @@ import Skeleton from "@/components/dashboard/Skeleton";
 import AppearingListView from "@/components/appearingList/AppearingListView";
 import useResultStore from "@/store/result-store";
 import useRCStore from "@/store/rc-store";
+import useIMStore from "@/store/im-store";
 import type { StdRC } from "@/types/appearingList";
 import type { ApiErrorResponse, ApiSuccessResponse } from "@/types/ApiResponse";
 
@@ -42,8 +43,10 @@ export default function RCPage() {
           document.cookie = "auth_session=; Max-Age=0; path=/";
           useResultStore.getState().clearResult();
           useRCStore.getState().clearRC();
+          useIMStore.getState().clearIM();
           sessionStorage.removeItem("anviksha-result-storage");
           sessionStorage.removeItem("anviksha-rc-storage");
+          sessionStorage.removeItem("anviksha-im-storage");
           router.replace("/login?expired=true");
           return;
         }
@@ -67,11 +70,17 @@ export default function RCPage() {
     const hasAuthCookie = document.cookie.split("; ").some((c) => c.startsWith("auth_session="));
 
     if (!hasAuthCookie) {
-      const hadCache = Boolean(useResultStore.getState().result || useRCStore.getState().papers);
+      const hadCache = Boolean(
+        useResultStore.getState().result ||
+          useRCStore.getState().papers ||
+          useIMStore.getState().marks
+      );
       useResultStore.getState().clearResult();
       useRCStore.getState().clearRC();
+      useIMStore.getState().clearIM();
       sessionStorage.removeItem("anviksha-result-storage");
       sessionStorage.removeItem("anviksha-rc-storage");
+      sessionStorage.removeItem("anviksha-im-storage");
       router.replace(hadCache ? "/login?expired=true" : "/login");
       return;
     }

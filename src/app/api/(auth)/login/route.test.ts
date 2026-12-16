@@ -189,6 +189,70 @@ describe("API Route: /api/login", () => {
     expect(response.cookies.get("auth_session")?.value).toBe("active");
   });
 
+  it("detects Internal Marks availability from post-login studenthome HTML", async () => {
+    mockLoginSchema.safeParse.mockReturnValue({
+      success: true,
+      data: { enrollment: "12345678901", password: "correct-password", captcha: "ABC" },
+    });
+
+    mockAxios.post.mockResolvedValue({
+      status: 302,
+      headers: {
+        location: "https://examweb.ggsipu.ac.in/web/student/studenthome",
+        "set-cookie": ["JSESSIONID=new-session; Path=/web; HttpOnly"],
+      },
+      data: "",
+    });
+
+    mockAxios.get.mockResolvedValueOnce({
+      status: 200,
+      data: '<form id="searchForm"></form><button id="btnIntMarks">Internal Marks</button><script src="/web/js/student/student_im.js"></script>',
+    });
+
+    const req = createRequest(
+      { enrollment: "12345678901", password: "correct-password", captcha: "ABC" },
+      { JSESSIONID: "initial-session" }
+    );
+
+    const response = await loginHandler(req);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.data.features).toEqual({ internalMarks: true });
+  });
+
+  it("reports internalMarks false when studenthome HTML omits btnIntMarks and student_im.js", async () => {
+    mockLoginSchema.safeParse.mockReturnValue({
+      success: true,
+      data: { enrollment: "12345678901", password: "correct-password", captcha: "ABC" },
+    });
+
+    mockAxios.post.mockResolvedValue({
+      status: 302,
+      headers: {
+        location: "https://examweb.ggsipu.ac.in/web/student/studenthome",
+        "set-cookie": ["JSESSIONID=new-session; Path=/web; HttpOnly"],
+      },
+      data: "",
+    });
+
+    mockAxios.get.mockResolvedValueOnce({
+      status: 200,
+      data: '<form id="searchForm"></form><script src="/web/js/student/stdata.js"></script>',
+    });
+
+    const req = createRequest(
+      { enrollment: "12345678901", password: "correct-password", captcha: "ABC" },
+      { JSESSIONID: "initial-session" }
+    );
+
+    const response = await loginHandler(req);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.data.features).toEqual({ internalMarks: false });
+  });
+
   it("returns 504 for timeout", async () => {
     mockLoginSchema.safeParse.mockReturnValue({
       success: true,

@@ -48,6 +48,7 @@ export const GET = async (req: NextRequest) => {
 
     // GGSIPU returns 401 {"status":"ERROR","message":"Service not Authorized"} when RC is disabled.
     const isServiceDisabled =
+      res.status === 403 ||
       res.status === 404 ||
       lower.includes("not authorized") ||
       (typeof res.data === "object" &&
