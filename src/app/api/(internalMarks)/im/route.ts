@@ -38,6 +38,9 @@ export const GET = async (req: NextRequest) => {
         "User-Agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
         Referer: `${BASE_URL}/web/student/studenthome`,
+        "Sec-Fetch-Site": "same-origin",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Dest": "empty",
       },
       timeout: REQUEST_TIMEOUT,
       validateStatus: () => true,

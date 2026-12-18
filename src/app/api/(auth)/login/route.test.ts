@@ -275,4 +275,62 @@ describe("API Route: /api/login", () => {
     expect(data.success).toBe(false);
     expect(data.code).toBe("NETWORK_ERROR");
   });
+
+  it("sends Fetch Metadata headers on upstream login request", async () => {
+    mockLoginSchema.safeParse.mockReturnValue({
+      success: true,
+      data: { enrollment: "12345678901", password: "correct-password", captcha: "ABC" },
+    });
+
+    mockAxios.post.mockResolvedValue({
+      status: 302,
+      headers: {
+        location: "https://examweb.ggsipu.ac.in/web/student/studenthome",
+        "set-cookie": ["JSESSIONID=new-session; Path=/web; HttpOnly"],
+      },
+      data: "",
+    });
+
+    const req = createRequest(
+      { enrollment: "12345678901", password: "correct-password", captcha: "ABC" },
+      { JSESSIONID: "initial-session" }
+    );
+
+    await loginHandler(req);
+
+    expect(mockAxios.post).toHaveBeenCalledWith(
+      "https://examweb.ggsipu.ac.in/web/login",
+      expect.any(String),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          "Sec-Fetch-Site": "same-origin",
+          "Sec-Fetch-Mode": "navigate",
+          "Sec-Fetch-Dest": "document",
+        }),
+      })
+    );
+  });
+
+  it("maps upstream 403 Forbidden to 502 UPSTREAM_ERROR", async () => {
+    mockLoginSchema.safeParse.mockReturnValue({
+      success: true,
+      data: { enrollment: "12345678901", password: "test", captcha: "ABC" },
+    });
+
+    const forbiddenError = new Error("Request failed with status code 403") as any;
+    forbiddenError.response = { status: 403 };
+    mockAxios.post.mockRejectedValue(forbiddenError);
+
+    const req = createRequest(
+      { enrollment: "12345678901", password: "test", captcha: "ABC" },
+      { JSESSIONID: "test-session" }
+    );
+
+    const response = await loginHandler(req);
+    const data = await response.json();
+
+    expect(response.status).toBe(502);
+    expect(data.success).toBe(false);
+    expect(data.code).toBe("UPSTREAM_ERROR");
+  });
 });

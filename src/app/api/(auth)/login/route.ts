@@ -91,9 +91,12 @@ async function detectPortalFeatures(sessionId: string): Promise<{ internalMarks:
     const homeRes = await axios.get(`${BASE_URL}/web/student/studenthome`, {
       headers: {
         Cookie: `JSESSIONID=${sessionId}`,
-        Accept: "text/html",
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
         Referer: `${BASE_URL}/web/`,
+        "Sec-Fetch-Site": "same-origin",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Dest": "document",
       },
       timeout: 5000,
       validateStatus: (status) => status === 200,
@@ -160,12 +163,16 @@ export const POST = async (req: NextRequest) => {
       }).toString(),
       {
         headers: {
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
           "Content-Type": "application/x-www-form-urlencoded",
           Cookie: `JSESSIONID=${sessionId}`,
           "User-Agent":
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
           Referer: `${BASE_URL}/web/`,
           Origin: BASE_URL,
+          "Sec-Fetch-Site": "same-origin",
+          "Sec-Fetch-Mode": "navigate",
+          "Sec-Fetch-Dest": "document",
         },
         timeout: REQUEST_TIMEOUT,
         maxRedirects: 0,
@@ -251,10 +258,13 @@ export const POST = async (req: NextRequest) => {
       return NextResponse.json(errPayload, { status: 504 });
     }
 
-    if (axiosErr.response?.status && axiosErr.response.status >= 500) {
+    if (axiosErr.response?.status === 403 || (axiosErr.response?.status && axiosErr.response.status >= 500)) {
       const errPayload: ApiErrorResponse = {
         success: false,
-        error: "GGSIPU portal is down. Please try later.",
+        error:
+          axiosErr.response.status === 403
+            ? "GGSIPU portal rejected the login request. Please refresh and retry."
+            : "GGSIPU portal is down. Please try later.",
         code: "UPSTREAM_ERROR",
       };
       return NextResponse.json(errPayload, { status: 502 });

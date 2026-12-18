@@ -1,12 +1,12 @@
 # Anviksha | GGSIPU Result Wrapper & Academic Analytics
 
 [![Live App](https://img.shields.io/badge/Live_App-anviksha--result.vercel.app-000000?style=flat&logo=vercel&logoColor=white)](https://anviksha-result.vercel.app)
-[![Version](https://img.shields.io/badge/Version-v3.3.1-8A6D1F?style=flat)]()
+[![Version](https://img.shields.io/badge/Version-v3.3.2-8A6D1F?style=flat)]()
 [![Next.js](https://img.shields.io/badge/Next.js-16.2-000000?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2-23272F?style=flat&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-0B1120?style=flat&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
-[![Vitest](https://img.shields.io/badge/Vitest-147_Tests_Passing-1E293B?style=flat&logo=vitest&logoColor=FCC72B)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-149_Tests_Passing-1E293B?style=flat&logo=vitest&logoColor=FCC72B)](https://vitest.dev/)
 [![Security](https://img.shields.io/badge/Security-Zero--Storage_Proxy-064E3B?style=flat&logo=auth0&logoColor=34D399)]()
 
 ## Overview
@@ -52,7 +52,7 @@ Rather than showing only a raw table of marks, Anviksha interprets result data t
 1. **Zero-Storage Privacy** — Credentials, marks, and personal data are proxied, never persisted. There is no database anywhere in the stack.
 2. **Honesty Over Guesswork** — Every calculated metric carries a verification state: `VERIFIED` (statutory rule confirmed), `RESULT_DERIVED` (computed directly from official marks), `WARNING` (depends on estimated/user credits), `NOT_APPLICABLE` (the programme's ordinance doesn't define it), `UNAVAILABLE` (withheld rather than guessed), or `AMBIGUOUS` (programme framework unclear).
 3. **Fail-Closed Rendering** — If a programme's rules aren't verified, analytics aren't shown — Ordinance-11-shaped math is never silently applied to a medical or allied-health programme where it doesn't belong.
-4. **Tested Evolution** — The engine (`src/lib/academic/`) is type-checked and unit-tested (`147` automated tests across 13 suites) and grows as ordinance verification progresses.
+4. **Tested Evolution** — The engine (`src/lib/academic/`) is type-checked and unit-tested (`149` automated tests across 13 suites) and grows as ordinance verification progresses.
 
 ---
 
