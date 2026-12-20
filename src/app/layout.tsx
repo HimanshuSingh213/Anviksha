@@ -10,6 +10,7 @@ import SystemStatusStrip from "@/components/common/SystemStatusStrip";
 import AppNavbar from "@/components/common/AppNavbar";
 import RouteScrollReset from "@/components/common/RouteScrollReset";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -170,6 +171,7 @@ export default function RootLayout({
         <FloatingSimulatorButton />
         <ThemedToaster />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
