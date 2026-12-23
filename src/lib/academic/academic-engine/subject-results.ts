@@ -8,7 +8,6 @@ import {
 } from "../academic-db";
 import type {
   Metric,
-  ResultState,
   StatusSemantic,
   SubjectResult,
 } from "@/types/result";
@@ -105,42 +104,6 @@ export function decodeStatus(
 }
 
 /**
- * Classifies a subject's completion standing into a ResultState ("CLEARED", "BACK", "ABSENT", "DETAINED", "UNKNOWN").
- *
- * @param status - Raw status code
- * @param rawTotal - Raw marks total or legend string
- * @returns ResultState enum value
- */
-export function getResultState(
-  status: string | number | undefined,
-  rawTotal: string | number | undefined
-): ResultState {
-  const s = String(status ?? "").trim();
-  const tot = String(rawTotal ?? "").trim().toUpperCase();
-
-  if (s === "08" || s === "8") {
-    return "CLEARED";
-  }
-
-  if (s === "09" || s === "9") {
-    if (tot === "ABS" || tot.includes("ABS")) return "ABSENT";
-    if (tot === "DET" || tot.includes("DET")) return "DETAINED";
-    if (!isNaN(Number(tot))) return "BACK";
-    return "UNKNOWN";
-  }
-
-  if (tot === "ABS" || tot.includes("ABS")) return "ABSENT";
-  if (tot === "DET" || tot.includes("DET")) return "DETAINED";
-
-  const num = Number(tot);
-  if (!isNaN(num)) {
-    return num >= 40 ? "CLEARED" : "BACK";
-  }
-
-  return "UNKNOWN";
-}
-
-/**
  * Fallback heuristic estimating course credits based on standard subject titles (1 for Lab, 2 for Project, 3 for Theory).
  *
  * @param subjectTitle - Title of the subject/paper
@@ -151,37 +114,6 @@ export function getDefaultCredit(subjectTitle: string): number {
   if (title.includes("LAB") || title.includes("PRACTICAL") || title.includes("STUDIO")) return 1;
   if (title.includes("PROJECT") || title.includes("VIVA") || title.includes("DISSERTATION")) return 2;
   return 3;
-}
-
-/**
- * Maps total marks or status codes directly to a 10-point letter grade and grade point.
- *
- * @param rawTotal - Raw marks total or legend
- * @returns Object with grade string, grade points, pass boolean, and isNumeric flag
- */
-export function getGradeAndPoints(rawTotal: string | number | undefined) {
-  const totStr = String(rawTotal ?? "").trim().toUpperCase();
-
-  if (totStr === "ABS" || totStr.includes("ABS")) {
-    return { grade: "ABS", points: 0, pass: false, isNumeric: false };
-  }
-  if (totStr === "DET" || totStr.includes("DET")) {
-    return { grade: "DET", points: 0, pass: false, isNumeric: false };
-  }
-
-  const total = Number(totStr);
-  if (isNaN(total)) {
-    return { grade: "F", points: 0, pass: false, isNumeric: false };
-  }
-
-  if (total >= 90) return { grade: "O", points: 10, pass: true, isNumeric: true };
-  if (total >= 75) return { grade: "A+", points: 9, pass: true, isNumeric: true };
-  if (total >= 65) return { grade: "A", points: 8, pass: true, isNumeric: true };
-  if (total >= 55) return { grade: "B+", points: 7, pass: true, isNumeric: true };
-  if (total >= 50) return { grade: "B", points: 6, pass: true, isNumeric: true };
-  if (total >= 45) return { grade: "C", points: 5, pass: true, isNumeric: true };
-  if (total >= 40) return { grade: "P", points: 4, pass: true, isNumeric: true };
-  return { grade: "F", points: 0, pass: false, isNumeric: true };
 }
 
 /**

@@ -9,7 +9,7 @@ export default function ResultsSummary({ metrics }: { metrics: Metrics }) {
 
   const totals = [
     ...(credits.hasCredits ? [{ label: "Credits", value: `${credits.earned} / ${credits.offered}` }] : []),
-    { label: "Marks", value: `${marks.obtained} / ${marks.max}` },
+    { label: "Marks", value: marks.max > 0 ? `${marks.obtained} / ${marks.max}` : `${marks.obtained}` },
   ];
 
   return (

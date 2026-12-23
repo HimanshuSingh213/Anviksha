@@ -101,10 +101,10 @@ export default function AnalyticsView({ engine }: { engine: EngineResult }) {
   for (const subject of passedSubjects) {
     obtainedMarks += subject.total !== undefined ? subject.total : 0;
   }
-  let totalMaxMarks = 0;
-  for (const subject of visibleSubjects) {
-    totalMaxMarks += subject.maxMarks !== null ? subject.maxMarks : 100;
-  }
+  const totalMaxMarks =
+    visibleSubjects.length > 0 && visibleSubjects.every((s) => s.maxMarks !== null)
+      ? visibleSubjects.reduce((sum, s) => sum + (s.maxMarks as number), 0)
+      : 0;
   let earnedCredits = 0;
   let totalCredits = 0;
   for (const subject of visibleSubjects) {

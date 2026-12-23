@@ -51,7 +51,7 @@ async function getNoticesFromPage(page: number): Promise<GGSIPUNotice[]> {
       if (!title) continue;
 
       // Notice date recorded in terminal column
-      const date = columns.last().text().trim() || "Recent";
+      const date = columns.last().text().trim() || "—";
 
       // Resolve relative PDF path against official domain
       const url = href.startsWith("http") ? href : `https://www.ipu.ac.in/${href.replace(/^\//, "")}`;

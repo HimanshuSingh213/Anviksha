@@ -12,6 +12,9 @@ function getGradeColorClass(grade: string): string {
     if (grade === "B+" || grade === "B" || grade === "C" || grade === "P") {
         return "text-blue-700 font-bold";
     }
+    if (grade === "–") {
+        return "text-neutral-600";
+    }
     return "text-red-700 font-bold";
 }
 
@@ -36,16 +39,16 @@ export const ResultGradeSheet = forwardRef<HTMLDivElement, ResultGradeSheetProps
             .reduce((sum, s) => sum + (s.credits.value ?? 0), 0);
 
         const tableRows = subjectResults.map((s) => {
-            const grade = s.grade?.value ?? "F";
+            const grade = s.grade?.value ?? "–";
             return {
                 paperCode: s.rawCode,
                 subjectTitle: s.name,
                 internalMarks: s.internal,
                 externalMarks: s.external,
                 totalMarks: s.total ?? s.rawTotal ?? "–",
-                credit: s.credits.value ?? 0,
+                credit: s.credits.value ?? "–",
                 grade,
-                points: s.gradePointUsedForGpa ?? 0,
+                points: s.gradePointUsedForGpa ?? "–",
                 gradeColorClass: getGradeColorClass(grade),
             };
         });
@@ -108,9 +111,11 @@ export const ResultGradeSheet = forwardRef<HTMLDivElement, ResultGradeSheetProps
                                     <p className="text-xs text-neutral-600 font-sans italic">
                                         {docSub}
                                     </p>
-                                    <p className="text-xs font-bold text-black uppercase tracking-wide pt-0.5">
-                                        {profile?.prgname || "Bachelor of Technology"}
-                                    </p>
+                                    {profile?.prgname && (
+                                        <p className="text-xs font-bold text-black uppercase tracking-wide pt-0.5">
+                                            {profile.prgname}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {/* Full student metadata on page 1; compact identity strip on continuation pages */}
@@ -130,7 +135,7 @@ export const ResultGradeSheet = forwardRef<HTMLDivElement, ResultGradeSheetProps
                                         </div>
                                         <div className="flex items-start gap-3">
                                             <span className="text-neutral-600 min-w-28 font-medium shrink-0">Institution :</span>
-                                            <span className="font-bold text-black leading-snug wrap-break-word">{profile?.iname || "GGSIPU"}</span>
+                                            <span className="font-bold text-black leading-snug wrap-break-word">{profile?.iname || "N/A"}</span>
                                         </div>
                                     </div>
                                 ) : (
@@ -166,8 +171,8 @@ export const ResultGradeSheet = forwardRef<HTMLDivElement, ResultGradeSheetProps
                                                     <td className="border border-black p-1.5 text-left font-bold">{row.paperCode}</td>
                                                     <td className="border border-black p-1.5 text-left font-medium">{row.subjectTitle}</td>
                                                     <td className="border border-black p-1.5">{row.credit}</td>
-                                                    <td className="border border-black p-1.5 text-neutral-700">{row.internalMarks || "–"}</td>
-                                                    <td className="border border-black p-1.5 text-neutral-700">{row.externalMarks || "–"}</td>
+                                                    <td className="border border-black p-1.5 text-neutral-700">{row.internalMarks ?? "–"}</td>
+                                                    <td className="border border-black p-1.5 text-neutral-700">{row.externalMarks ?? "–"}</td>
                                                     <td className="border border-black p-1.5 font-bold">{row.totalMarks}</td>
                                                     <td className={`border border-black p-1.5 ${row.gradeColorClass}`}>{row.grade}</td>
                                                     <td className="border border-black p-1.5 font-semibold">{row.points}</td>

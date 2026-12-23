@@ -75,10 +75,10 @@ export default function SemesterTrendChart({
         const data = subjectResults.map((s) => {
             const paperCode = s.rawCode ?? "";
             const subjectTitle = s.name ?? "";
-            const internal = s.internal ?? 0;
-            const external = s.external ?? 0;
-            const total = s.total ?? 0;
-            const maxMarks = s.maxMarks ?? 100;
+            const internal = s.internal ?? null;
+            const external = s.external ?? null;
+            const total = s.total ?? null;
+            const maxMarks = s.maxMarks;
 
             const label = paperCode.length > 0 ? paperCode : subjectTitle.slice(0, 8);
 
@@ -276,11 +276,11 @@ export default function SemesterTrendChart({
                                                             <div className="font-semibold text-foreground">{data.subjectTitle}</div>
                                                             <div className="mt-0.5 font-mono text-foreground-muted">{data.paperCode}</div>
                                                             <div className="tnum mt-2 space-y-0.5 font-mono">
-                                                                <div className="text-chart-purple">Internal: {data.internal}</div>
-                                                                <div className="text-chart-amber">External: {data.external}</div>
+                                                                <div className="text-chart-purple">Internal: {data.internal ?? "–"}</div>
+                                                                <div className="text-chart-amber">External: {data.external ?? "–"}</div>
                                                             </div>
                                                             <div className="tnum mt-2 border-t border-border pt-2 font-mono font-semibold text-foreground">
-                                                                Total: {data.total} / {data.maxMarks}
+                                                                Total: {data.total ?? "–"}{data.maxMarks !== null ? ` / ${data.maxMarks}` : ""}
                                                             </div>
                                                         </div>
                                                     );

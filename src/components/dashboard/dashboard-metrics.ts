@@ -101,7 +101,10 @@ export function getDashboardMetrics(engine: EngineResult, activeSem: string) {
   // Marks
   const clearedWithMarks = subjects.filter((s) => s.total !== undefined && isCleared(s));
   const marksObtained = clearedWithMarks.reduce((sum, s) => sum + (s.total ?? 0), 0);
-  const marksMax = subjects.reduce((sum, s) => sum + (s.maxMarks ?? 100), 0);
+  const marksMax =
+    subjects.length > 0 && subjects.every((s) => s.maxMarks !== null)
+      ? subjects.reduce((sum, s) => sum + (s.maxMarks as number), 0)
+      : 0;
 
   const backlogs = subjects.filter(isBacklog);
 

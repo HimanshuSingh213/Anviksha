@@ -139,9 +139,11 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                         <p className="text-xs text-neutral-600 font-sans italic">
                             Cumulative Performance & Academic Standing ({ordinanceLabel}) • Generated {currentDate}
                         </p>
-                        <p className="text-xs font-bold text-black uppercase tracking-wide pt-0.5">
-                            {profile?.prgname || "Bachelor of Technology"}
-                        </p>
+                        {profile?.prgname && (
+                            <p className="text-xs font-bold text-black uppercase tracking-wide pt-0.5">
+                                {profile.prgname}
+                            </p>
+                        )}
                     </div>
 
                     {/* Student Metadata Box */}
@@ -156,7 +158,9 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                         </div>
                         <div className="flex items-start gap-3 border-b border-neutral-200 pb-1.5">
                             <span className="text-neutral-500 uppercase font-semibold shrink-0 min-w-28">Program :</span>
-                            <span className="font-bold text-black leading-tight wrap-break-word">{profile?.prgname || "B.Tech"} {profile?.prgcode ? `(${profile.prgcode})` : ""}</span>
+                            <span className="font-bold text-black leading-tight wrap-break-word">
+                                {[profile?.prgname, profile?.prgcode ? `(${profile.prgcode})` : ""].filter(Boolean).join(" ") || "N/A"}
+                            </span>
                         </div>
                         <div className="flex items-start gap-3 border-b border-neutral-200 pb-1.5">
                             <span className="text-neutral-500 uppercase font-semibold shrink-0 min-w-28">Batch / Year :</span>
@@ -164,7 +168,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                         </div>
                         <div className="col-span-2 flex items-start gap-3 pt-0.5">
                             <span className="text-neutral-500 uppercase font-semibold shrink-0 min-w-28">Institution :</span>
-                            <span className="font-bold text-black leading-snug wrap-break-word">{profile?.iname || "GGSIPU Affiliated College"}</span>
+                            <span className="font-bold text-black leading-snug wrap-break-word">{profile?.iname || "N/A"}</span>
                         </div>
                     </div>
 
@@ -202,7 +206,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                                         <td className="border border-black p-2 font-medium">{sem.totalCredits}</td>
                                         <td className="border border-black p-2 font-bold text-black">{sem.earnedCredits}</td>
                                         <td className="border border-black p-2 text-neutral-700">
-                                            {sem.obtainedMarks} / {sem.maxMarks}
+                                            {sem.maxMarks > 0 ? `${sem.obtainedMarks} / ${sem.maxMarks}` : sem.obtainedMarks}
                                         </td>
                                         <td className="border border-black p-2 font-extrabold text-amber-700 text-xs">
                                             {sem.scoreValue}
@@ -265,7 +269,7 @@ export const ConsolidatedMasterTranscript = forwardRef<HTMLDivElement, Props>(
                                         {overallEarnedCredits} <span className="text-xs text-neutral-400 font-normal">/ {overallTotalCredits}</span>
                                     </div>
                                     <div className="text-[8.5px] text-neutral-400 mt-1">
-                                        {overallTotalCredits > 0 ? `${((overallEarnedCredits / overallTotalCredits) * 100).toFixed(0)}% Earned` : "0%"}
+                                        {overallTotalCredits > 0 ? `${((overallEarnedCredits / overallTotalCredits) * 100).toFixed(0)}% Earned` : "—"}
                                     </div>
                                 </div>
 

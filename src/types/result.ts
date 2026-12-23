@@ -47,8 +47,6 @@ export type StatusSemantic =
   | "ALREADY_PASSED"
   | "UNKNOWN";
 
-export type ResultState = "CLEARED" | "BACK" | "ABSENT" | "DETAINED" | "UNKNOWN";
-
 export interface Metric<T = number | string | boolean> {
   value: T | null;
   status: SupportState;
@@ -132,7 +130,7 @@ export interface ReappearSubject {
   paperCode: string;
   subjectTitle: string;
   marks: number | string;
-  maxMarks: number;
+  maxMarks: number | null;
   credit: number;
   isOddSem: boolean;
   resultState: StatusSemantic | string;
@@ -168,16 +166,6 @@ export interface DivisionTier {
   /** True only for the segment below the ordinance's lowest declared band. */
   isFail: boolean;
   note?: string;
-}
-
-export interface DivisionClassification {
-  division: string;
-  divisionCode: "EXEMPLARY" | "FIRST" | "SECOND" | "THIRD" | "UNQUALIFIED";
-  minCgpa: number;
-  nextTierMessage: string;
-  progressPercent: number;
-  isPass: boolean;
-  exemplaryStatus?: "ELIGIBLE" | "INELIGIBLE" | "UNDETERMINED";
 }
 
 export interface PlacementTier {

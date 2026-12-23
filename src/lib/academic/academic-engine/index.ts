@@ -290,7 +290,10 @@ function calculateSemesterPerformance(
         semSubjects.length -
         passedSubjects.length,
       obtainedMarks: passedSubjects.reduce((sum, s) => sum + (s.total ?? 0), 0),
-      totalMaxMarks: semSubjects.reduce((sum, s) => sum + (s.maxMarks ?? 100), 0),
+      totalMaxMarks:
+        semSubjects.length > 0 && semSubjects.every((s) => s.maxMarks !== null)
+          ? semSubjects.reduce((sum, s) => sum + (s.maxMarks as number), 0)
+          : 0,
       averagePercentage:
         semesterSummaries.find((x) => x.semester === sem)?.averagePercentage ?? null,
     };
@@ -396,7 +399,7 @@ function calculateGpaMetrics(
         semGpa,
         gpaStatus,
         gpaReason,
-        ordinance?.rules.sgpa?.sources ?? ["GGSIPU Ordinance 11"]
+        ordinance?.rules.sgpa?.sources ?? ordinance?.sources ?? []
       ),
     };
   });
@@ -457,7 +460,7 @@ function calculateGpaMetrics(
         cgpaValue,
         gpaStatus,
         gpaReason,
-        ordinance?.rules.cgpa?.sources ?? ["GGSIPU Ordinance 11"]
+        ordinance?.rules.cgpa?.sources ?? ordinance?.sources ?? []
       );
     }
   }

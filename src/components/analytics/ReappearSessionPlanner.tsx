@@ -187,7 +187,9 @@ export default function ReappearSessionPlanner({ plan }: { plan: ReappearSession
                                                 </p>
                                             </div>
                                             <Chip tone="muted" className="font-mono">
-                                                {typeof subject.marks === "number" ? `${subject.marks}/${subject.maxMarks}` : subject.marks}
+                                                {typeof subject.marks === "number"
+                                                    ? subject.maxMarks !== null ? `${subject.marks}/${subject.maxMarks}` : subject.marks
+                                                    : subject.marks}
                                                 <ArrowRight size={11} aria-hidden="true" />
                                             </Chip>
                                         </div>
