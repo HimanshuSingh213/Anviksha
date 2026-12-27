@@ -96,7 +96,7 @@ export default function FaqCtaSection({ cta }: Props) {
               Ready to see where you actually stand?
             </h2>
             <p className="mt-5 max-w-xl text-base leading-7 text-foreground-secondary">
-              Sign in with your standard ExamWeb credentials. Your complete multi-semester standing is computed in under ten seconds.
+              Sign in with your standard ExamWeb credentials. Your complete multi-semester standing is usually computed in seconds.
             </p>
             <div className="mt-8">
               <Link href={cta.href} className="group inline-flex items-center justify-center gap-2 rounded-md border border-gold-bright/40 bg-linear-to-b from-gold-bright to-gold px-6 py-3 font-mono text-[13px] font-semibold whitespace-nowrap text-background shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_2px_rgba(0,0,0,0.5)] transition-[filter,transform,color,border-color] duration-200 hover:brightness-110 active:scale-[0.98]">

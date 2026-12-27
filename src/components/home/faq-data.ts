@@ -6,11 +6,11 @@
 export const FAQS: FaqItem[] = [
   {
     q: "How do I check my GGSIPU semester result on Anviksha?",
-    a: "Enter your enrollment number and password (the same ones you use on the university portal). Anviksha proxies straight to the official exam server and returns your complete marks, grade points and standing instantly.",
+    a: "Enter your enrollment number and password (the same ones you use on the university portal). Anviksha proxies straight to the official exam server and returns your complete marks, grade points and standing.",
   },
   {
     q: "Does it work for my programme and college?",
-    a: "Any programme declared on ExamWeb is rendered in full, across all affiliated institutes. Deep analytics run under your programme's own ordinance: Ordinance 11 for B.Tech, BCA, BBA, MBA, BA LLB and other semester degrees, with separate verified frameworks for MBBS, BPT, BHMS, BAMS and BASLP.",
+    a: "Any programme declared on ExamWeb has its marks shown, across all affiliated institutes. Deeper analytics, where rules are verified, run under your programme's own ordinance: Ordinance 11 for B.Tech, BCA, BBA, MBA, BA LLB and other semester degrees, with separate verified frameworks for MBBS, BPT, BHMS, BAMS and BASLP.",
   },
   {
     q: "How are SGPA and CGPA calculated?",
@@ -26,6 +26,6 @@ export const FAQS: FaqItem[] = [
   },
   {
     q: "What happens to my password?",
-    a: "It is hashed in transit and proxied straight to the university's login endpoint. Anviksha runs a zero-database architecture: credentials and marks are never saved or recorded anywhere.",
+    a: "It is sent over HTTPS and hashed on our server before going to the university's login endpoint. Anviksha runs a zero-database architecture: credentials and marks are never saved or recorded anywhere.",
   },
 ];

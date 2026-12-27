@@ -28,7 +28,7 @@ const LIFECYCLE = [
   { icon: RefreshCw, t: "Captcha relay", d: "The upstream captcha and session token are proxied live from examweb.ggsipu.ac.in." },
   { icon: Lock, t: "Credential handoff", d: "Enrollment number and password go straight to the university login. Never written to disk." },
   { icon: Calculator, t: "Fetch & compute", d: "Your full result is normalized in memory; every analytic runs in your browser." },
-  { icon: ShieldCheck, t: "Zero-database", d: "No tables, no logs, no records. There is nothing to leak." },
+  { icon: ShieldCheck, t: "Zero-database", d: "No database. Your marks and password are never saved on our side." },
   { icon: Timer, t: "Dissolve", d: "Logout destroys the session upstream and locally. Otherwise the session cookie expires on its own after one hour." },
 ];
 
@@ -103,8 +103,8 @@ export default function TrustSection() {
       <section id="ordinance" className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <SectionHead
           kicker="Built on the actual ordinances"
-          title="Cited, not approximated."
-          desc="Every grade, average and division follows the official GGSIPU semester framework. The scale below is the university's own."
+          title="Formulas cited to the ordinance."
+          desc="Grades and formulas follow GGSIPU ordinances. Credits are estimated until you enter yours. The scale below is the university's own."
         />
         <div className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="home-panel p-6 sm:p-8">

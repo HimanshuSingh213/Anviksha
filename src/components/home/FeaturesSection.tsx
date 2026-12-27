@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Award, Briefcase, Calculator, Calendar, CheckCircle2, FileDown, PieChart, TrendingUp, type LucideIcon } from "lucide-react";
+import { Award, Briefcase, Calculator, Calendar, CheckCircle2, FileDown, PieChart, ShieldCheck, TrendingUp, type LucideIcon } from "lucide-react";
 import SectionHead from "./SectionHead";
 import { PLACEMENT_CUTOFFS, SEMESTERS, TONE, buildTranscript, type Tone } from "./sample-data";
 import { EligibleRow, GradeBreakdown, PlacementTrack, PromotionRing, ReappearYear, TranscriptSheet, TrendChart } from "./FeatureVisuals";
@@ -68,7 +68,7 @@ export default function FeaturesSection() {
         <div className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* SGPA worked example from real ordinance math */}
           <Tile span="lg:col-span-7">
-            <TileHead icon={Calculator} title="Instant SGPA & CGPA" meta="Sample excerpt · Ord. 11, Cl. 13" />
+            <TileHead icon={Calculator} title="SGPA & CGPA" meta="Sample excerpt · Ord. 11, Cl. 13" />
             <ul className="mt-5 divide-y divide-border">
               {LATEST_SUBJECTS.map((subject, index) => (
                 <li key={subject.code} className="py-3.5">
@@ -115,7 +115,7 @@ export default function FeaturesSection() {
                   <dd className="mt-1.5 text-3xl font-semibold leading-none tracking-[-0.03em] text-foreground sm:text-4xl">{SAMPLE_PERCENT.toFixed(1)}%</dd>
                 </div>
               </dl>
-              <span className="rounded border border-gold-border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-gold">Verified rule</span>
+              <span className="rounded border border-gold-border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-gold">Verified formula</span>
             </div>
           </Tile>
 
@@ -257,6 +257,23 @@ export default function FeaturesSection() {
               <TranscriptSheet />
             </div>
           </Tile>
+        </div>
+
+        {/* Honest by design */}
+        <div className="home-panel mt-4 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-7">
+          <div>
+            <h3 className="flex items-center gap-2.5 text-base font-semibold text-foreground">
+              <ShieldCheck size={16} className="shrink-0 text-gold" aria-hidden="true" />
+              Honest by design
+            </h3>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground-secondary">
+              Separate verified frameworks for MBBS, BPT, BHMS, BAMS and BASLP. Anything unverified is rendered as published, with raw marks clearly labelled.
+            </p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground-secondary">
+              Works across affiliated institutes.
+            </p>
+          </div>
+          <p className="shrink-0 font-mono text-xs font-semibold text-gold">100% GGSIPU ExamWeb compatibility</p>
         </div>
       </div>
     </section>

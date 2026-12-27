@@ -9,10 +9,10 @@ interface Cta { label: string; href: string; }
 interface Props { isAuthenticated: boolean; cta: Cta; }
 
 const FACTS = [
-  { value: "under 10s", label: "from sign-in to full dossier" },
+  { value: "seconds", label: "usual time from sign-in to full dossier" },
   { value: "9", label: "ordinances in the verified registry" },
   { value: "15 min", label: "circulars refresh cycle" },
-  { value: "0", label: "bytes of your data stored" },
+  { value: "0", label: "databases holding your marks" },
 ];
 
 export default function HeroSection({ isAuthenticated, cta }: Props) {
@@ -45,7 +45,7 @@ export default function HeroSection({ isAuthenticated, cta }: Props) {
           </h1>
 
           <motion.p {...rise(0.12)} className="mt-6 max-w-xl text-center text-base leading-7 text-foreground-secondary lg:text-left">
-            A results engine for GGSIPU students: SGPA and CGPA under your programme&apos;s own ordinance, promotion standing against the credit rules, placement eligibility at 60 / 65 / 70 / 75, and semester grade sheets plus a consolidated master transcript, in under ten seconds.
+            A results engine for GGSIPU students: SGPA and CGPA under your programme&apos;s own ordinance, promotion standing against the credit rules, placement eligibility at 60 / 65 / 70 / 75, and semester grade sheets plus a consolidated master transcript.
           </motion.p>
 
           <motion.div {...rise(0.16)} className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
@@ -61,7 +61,7 @@ export default function HeroSection({ isAuthenticated, cta }: Props) {
 
           <motion.p {...rise(0.2)} className="mt-5 flex items-center justify-center gap-2 font-mono text-xs text-foreground-muted lg:justify-start">
             <ShieldCheck size={14} className="shrink-0 text-positive" aria-hidden="true" />
-            {isAuthenticated ? "Welcome back: your dossier is where you left it." : "No signup · Nothing stored · Under 10 seconds"}
+            {isAuthenticated ? "Welcome back: your dossier is where you left it." : "No signup · No database · Unofficial, check against your marksheet"}
           </motion.p>
 
           <motion.dl {...rise(0.24)} className="mt-14 grid max-w-xl grid-cols-2 gap-x-8 lg:mt-auto lg:pt-14">

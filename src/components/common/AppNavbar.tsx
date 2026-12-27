@@ -16,10 +16,9 @@ import useIMStore from "@/store/im-store";
 // Section links for visitors. Anchors point at the homepage, so they work from any page.
 const PUBLIC_LINKS = [
     { href: "/#engine", label: "The Engine" },
-    { href: "/#coverage", label: "Coverage" },
+    { href: "/#coverage", label: "Circulars" },
     { href: "/#ordinance", label: "Ordinance" },
     { href: "/#privacy", label: "Privacy" },
-    { href: "/notices", label: "Circulars" },
     { href: "/calculations", label: "Calculation Guide" },
     { href: "/simulator", label: "Simulator" },
 ];
