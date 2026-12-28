@@ -205,7 +205,7 @@ export default function DossierCard() {
         {/* Subjects */}
         <div className="mt-6 border-t border-border pt-4">
           <div className="flex items-center justify-between pb-1 font-mono text-[11px] text-foreground-muted">
-            <p>Subjects · Clause 11.5 grades</p>
+            <p>Subjects · Ord. 11, Clause 11.5 grades</p>
             <p>Credits</p>
           </div>
           <ul className="divide-y divide-border">

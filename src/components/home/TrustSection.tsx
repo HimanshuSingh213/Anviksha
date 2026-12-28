@@ -8,8 +8,8 @@ import { TONE_COLOR, type Tone } from "./sample-data";
 
 const CLAUSES = [
   { ref: "Ord. 11, Cl. 13", text: "SGPA is the credit-weighted mean: Σ (credits × grade points) / Σ credits." },
-  { ref: "Cl. 13, cumulative", text: "CGPA applies the same weighting across every cleared semester." },
-  { ref: "Cl. 13, equivalence", text: "Equivalent percentage is computed as CGPA × 10." },
+  { ref: "Ord. 11, Cl. 13, cumulative", text: "CGPA applies the same weighting across every cleared semester." },
+  { ref: "Ord. 11, Cl. 13, equivalence", text: "Equivalent percentage is computed as CGPA × 10." },
   { ref: "Ord. 11, Cl. 11.3(v)", text: "Promotion requires earning at least 50% of the existing academic year's credits." },
 ];
 
@@ -72,7 +72,7 @@ function Lifecycle() {
       <div className="absolute bottom-2 left-5 top-2 w-px bg-border-strong lg:hidden" aria-hidden="true">
         <motion.div style={{ scaleY: scale, transformOrigin: "top" }} className="h-full w-full bg-gold" />
       </div>
-      <div className="absolute left-2 right-0 top-[7px] hidden h-px bg-border-strong lg:block" aria-hidden="true">
+      <div className="absolute left-2 right-0 top-1.75 hidden h-px bg-border-strong lg:block" aria-hidden="true">
         <motion.div style={{ scaleX: scale, transformOrigin: "left" }} className="h-full w-full bg-gold" />
       </div>
 

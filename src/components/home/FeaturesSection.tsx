@@ -1,280 +1,384 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Award, Briefcase, Calculator, Calendar, CheckCircle2, FileDown, PieChart, ShieldCheck, TrendingUp, type LucideIcon } from "lucide-react";
-import SectionHead from "./SectionHead";
-import { PLACEMENT_CUTOFFS, SEMESTERS, TONE, buildTranscript, type Tone } from "./sample-data";
-import { EligibleRow, GradeBreakdown, PlacementTrack, PromotionRing, ReappearYear, TranscriptSheet, TrendChart } from "./FeatureVisuals";
+import SectionHead from "@/components/home/SectionHead";
+import { TranscriptSheet } from "@/components/home/FeatureVisuals";
+import {
+  PLACEMENT_CUTOFFS,
+  SEMESTERS,
+  TONE_COLOR,
+  buildTranscript,
+  divisionFor,
+} from "@/components/home/sample-data";
+import { SAMPLE_ENGINE } from "@/components/home/sample-engine";
+import QuickStatsDistribution from "@/components/analytics/QuickStatsDistribution";
 
-// Everything below the promotion tile comes from the same sample marksheet as the hero card.
-const TRANSCRIPT = buildTranscript();
-const LATEST = TRANSCRIPT[TRANSCRIPT.length - 1];
-const LATEST_SUBJECTS = SEMESTERS[SEMESTERS.length - 1];
-const SAMPLE_CGPA = LATEST.cgpa;
-const SAMPLE_PERCENT = SAMPLE_CGPA * 10; // Cl. 13: equivalent percentage = CGPA × 10
-const CUTOFFS_ASCENDING = [...PLACEMENT_CUTOFFS].sort((a, b) => a - b);
-const SEMESTER_SGPAS = TRANSCRIPT.map((row) => ({ label: row.label, sgpa: row.sgpa }));
-
-const MARK_SPLITS = [
-  { label: "Internal assessment", percent: 87, color: "var(--cat-teal)" },
-  { label: "External examination", percent: 81, color: "var(--gold)" },
-];
-
-const GRADE_COUNTS: { grade: string; count: number; tone: Tone }[] = [
-  { grade: "O", count: 1, tone: "excellent" },
-  { grade: "A+", count: 3, tone: "excellent" },
-  { grade: "A", count: 5, tone: "good" },
-  { grade: "B+", count: 4, tone: "good" },
-  { grade: "B", count: 2, tone: "average" },
-  { grade: "C", count: 1, tone: "average" },
-  { grade: "P", count: 0, tone: "pass" },
-  { grade: "F", count: 0, tone: "fail" },
-];
+const ALL_SEMESTERS = -1;
+const AXIS_MIN = 4;
+const AXIS_MAX = 10;
 
 const DIVISION_BANDS = [
-  { label: "Exemplary Performance · CGPA 10.00, first chance in every course", isCurrentStanding: false },
-  { label: "First Division · CGPA ≥ 6.50", isCurrentStanding: true },
-  { label: "Second Division · CGPA 5.00–6.49", isCurrentStanding: false },
-  { label: "Third Division · CGPA 4.00–4.99", isCurrentStanding: false },
+  { name: "Third", from: 4, to: 5 },
+  { name: "Second", from: 5, to: 6.5 },
+  { name: "First Division", from: 6.5, to: 10 },
 ];
 
-function Tile({ span, children, className = "" }: { span: string; children: ReactNode; className?: string }) {
-  return <div className={`home-panel p-6 sm:p-7 ${span} ${className}`}>{children}</div>;
+const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const EXAM_MONTH_INDEXES = [4, 5, 10, 11]; // May, Jun, Nov, Dec
+
+const TRANSCRIPT_ROWS = buildTranscript();
+const LATEST_ROW = TRANSCRIPT_ROWS[TRANSCRIPT_ROWS.length - 1];
+const EQUIVALENT_PERCENT = LATEST_ROW.cgpa * 10;
+const CURRENT_DIVISION = divisionFor(LATEST_ROW.cgpa);
+const SORTED_CUTOFFS = [...PLACEMENT_CUTOFFS].sort((a, b) => a - b);
+
+let totalCredits = 0;
+let totalQualityPoints = 0;
+for (const row of TRANSCRIPT_ROWS) {
+  totalCredits += row.credits;
+  totalQualityPoints += row.quality;
 }
 
-function TileHead({ icon: Icon, title, meta, iconClass = "text-gold" }: { icon: LucideIcon; title: ReactNode; meta?: ReactNode; iconClass?: string }) {
+// Second year totals (Sem 3 and Sem 4)
+const secondYearSubjects = [...SEMESTERS[2], ...SEMESTERS[3]];
+let offeredCredits = 0;
+let earnedCredits = 0;
+for (const subject of secondYearSubjects) {
+  offeredCredits += subject.credits;
+  if (subject.grade !== "F") {
+    earnedCredits += subject.credits;
+  }
+}
+const neededCredits = Math.ceil(offeredCredits / 2);
+
+const semesterTabs = [{ index: ALL_SEMESTERS, label: "All" }];
+for (let i = 0; i < TRANSCRIPT_ROWS.length; i++) {
+  semesterTabs.push({ index: i, label: TRANSCRIPT_ROWS[i].label });
+}
+
+const creditBars: boolean[] = [];
+for (let i = 0; i < offeredCredits; i++) {
+  creditBars.push(i < earnedCredits);
+}
+
+function getAxisPercent(cgpa: number): string {
+  const percent = ((cgpa - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * 100;
+  return `${percent}%`;
+}
+
+function SectionQuestion({ title, note }: { title: string; note: string }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <h3 className="flex items-center gap-2.5 text-base font-semibold text-foreground">
-        <Icon size={16} className={`shrink-0 ${iconClass}`} aria-hidden="true" />
-        {title}
-      </h3>
-      {meta ? <span className="shrink-0 pt-1 text-right font-mono text-[11px] text-foreground-muted">{meta}</span> : null}
+    <div>
+      <h3 className="text-xl font-semibold tracking-tight text-foreground">{title}</h3>
+      <p className="mt-2 max-w-xs text-sm leading-6 text-foreground-secondary">{note}</p>
     </div>
   );
 }
 
+const INLINE_LINK =
+  "text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:text-gold hover:decoration-gold";
+const ROW_CLASS =
+  "grid grid-cols-1 gap-8 border-t border-border py-12 sm:py-16 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14 lg:py-9";
+const HALF_CLASS =
+  "flex min-w-0 flex-col gap-7 border-t border-border py-12 sm:py-16 lg:border-t-0 lg:py-9";
+// Show only the unboxed grade distribution donut from QuickStatsDistribution
+const DONUT_ONLY_CLASS =
+  "[&_.home-panel]:border-0! [&_.home-panel]:bg-transparent! [&_.home-panel]:shadow-none! [&_.home-panel]:p-0! [&_section>div>div:first-child]:hidden [&_section>div>div:last-child]:col-span-5! [&_section>div>div:last-child]:border-0! [&_section>div>div:last-child]:pl-0!";
+
 export default function FeaturesSection() {
+  const [selectedSemester, setSelectedSemester] = useState(ALL_SEMESTERS);
+  const isAllSemesters = selectedSemester === ALL_SEMESTERS;
+
+  const activeRow = isAllSemesters ? LATEST_ROW : TRANSCRIPT_ROWS[selectedSemester];
+  const visibleSubjects = SAMPLE_ENGINE.subjectResults.filter((subject) => {
+    if (isAllSemesters) return true;
+    return Number(subject.semester) === selectedSemester + 1;
+  });
+
+  const headlineStats = isAllSemesters
+    ? [
+        { label: "CGPA", value: LATEST_ROW.cgpa.toFixed(2) },
+        { label: "Equivalent", value: `${EQUIVALENT_PERCENT.toFixed(1)}%` },
+      ]
+    : [
+        { label: "SGPA", value: activeRow.sgpa.toFixed(2) },
+        { label: "CGPA", value: activeRow.cgpa.toFixed(2) },
+      ];
+
+  const displayedPoints = isAllSemesters ? totalQualityPoints : activeRow.quality;
+  const displayedCredits = isAllSemesters ? totalCredits : activeRow.credits;
+  const isPromoted = earnedCredits >= neededCredits;
+
   return (
-    <section id="engine" className="relative w-full">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+    <section id="engine" className="w-full">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:py-12">
         <SectionHead
           kicker="The engine"
           title="Not a marks table. A reading of the ordinance."
           desc="The engine computes the things a marksheet never tells you, each result badged verified where the ordinance is confirmed, labelled published where it is not."
         />
 
-        <div className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* SGPA worked example from real ordinance math */}
-          <Tile span="lg:col-span-7">
-            <TileHead icon={Calculator} title="SGPA & CGPA" meta="Sample excerpt · Ord. 11, Cl. 13" />
-            <ul className="mt-5 divide-y divide-border">
-              {LATEST_SUBJECTS.map((subject, index) => (
-                <li key={subject.code} className="py-3.5">
-                  <div className="flex items-center justify-between gap-4 text-sm">
-                    <span className="min-w-0 truncate text-foreground-secondary">
-                      <span className="font-mono text-xs text-foreground-muted">{subject.code}</span>
-                      <span className="mx-1.5 text-foreground-muted" aria-hidden="true">·</span>
-                      {subject.name}
-                    </span>
-                    <span className="flex shrink-0 items-center gap-4">
-                      <span className="tnum hidden font-mono text-xs text-foreground-muted sm:inline">
-                        {subject.credits} cr × {subject.gradePoints} pts = {subject.credits * subject.gradePoints}
-                      </span>
-                      <span className={`w-10 rounded-md px-2 py-0.5 text-center text-xs font-semibold ring-1 ring-inset ${TONE[subject.tone]}`}>{subject.grade}</span>
-                    </span>
+        <div className="mt-14 lg:mt-8">
+          {/* Score and grade distribution */}
+          <div className={ROW_CLASS}>
+            <div>
+              <SectionQuestion
+                title="What did I score?"
+                note="Each subject is weighted by its credits. Pick a semester to see its grades."
+              />
+              <dl className="tnum mt-6 flex gap-8">
+                {headlineStats.map((stat, index) => (
+                  <div key={stat.label}>
+                    <dt className="font-mono text-xs text-foreground-muted">{stat.label}</dt>
+                    <dd
+                      className={`mt-1 text-4xl font-semibold tracking-[-0.04em] ${
+                        index === 0 ? "text-gold-bright" : "text-foreground"
+                      }`}
+                    >
+                      {stat.value}
+                    </dd>
                   </div>
-                  <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-border-strong" aria-hidden="true">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${((subject.credits * subject.gradePoints) / 40) * 100}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.9, delay: 0.15 + index * 0.1, ease: "easeOut" }}
-                      className="h-full rounded-full bg-gold"
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 font-mono text-xs leading-5 text-foreground-muted">
-              SGPA = Σ (credits × grade points) / Σ credits · CGPA = cumulative across cleared semesters · % = CGPA × 10
-            </p>
-            <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-t border-border pt-6">
-              <dl className="tnum grid grid-cols-3 gap-6 sm:gap-10">
-                <div>
-                  <dt className="font-mono text-xs text-foreground-muted">Semester</dt>
-                  <dd className="mt-1.5 text-3xl font-semibold leading-none tracking-[-0.03em] text-gold-bright sm:text-4xl">{LATEST.sgpa.toFixed(2)}</dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-xs text-foreground-muted">Cumulative</dt>
-                  <dd className="mt-1.5 text-3xl font-semibold leading-none tracking-[-0.03em] text-foreground sm:text-4xl">{SAMPLE_CGPA.toFixed(2)}</dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-xs text-foreground-muted">Equivalent</dt>
-                  <dd className="mt-1.5 text-3xl font-semibold leading-none tracking-[-0.03em] text-foreground sm:text-4xl">{SAMPLE_PERCENT.toFixed(1)}%</dd>
-                </div>
+                ))}
               </dl>
-              <span className="rounded border border-gold-border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-gold">Verified formula</span>
+              <p className="tnum mt-3 font-mono text-[11px] leading-5 text-foreground-muted">
+                {displayedPoints} points ÷ {displayedCredits} credits
+                <br />
+                Sample data · Ord. 11, Cl. 13
+              </p>
             </div>
-          </Tile>
 
-          <Tile span="lg:col-span-5" className="flex flex-col">
-            <TileHead icon={Briefcase} title="Placement gatekeeper" meta="Recruitment cutoffs" />
-            <p className="mt-4 text-sm leading-6 text-foreground-secondary">Your CGPA read against standard campus-recruitment cutoffs.</p>
-            <PlacementTrack percent={SAMPLE_PERCENT} cutoffs={CUTOFFS_ASCENDING} />
-            <ul className="mt-4 flex flex-1 flex-col divide-y divide-border border-t border-border">
-              {CUTOFFS_ASCENDING.map((cutoff) => (
-                <EligibleRow key={cutoff} cutoff={cutoff} margin={SAMPLE_PERCENT - cutoff} />
-              ))}
-            </ul>
-            <p className="border-t border-border pt-4 text-xs leading-5 text-foreground-muted">
-              {SAMPLE_PERCENT.toFixed(1)}% equivalent clears every standard gate · benchmarks, not university rules.
-            </p>
-          </Tile>
-
-          <Tile span="lg:col-span-4" className="flex flex-col">
-            <TileHead icon={CheckCircle2} iconClass="text-grade-excellent" title="Promotion standing" meta="Cl. 11.3(v)" />
-            <div className="flex flex-1 flex-col items-center gap-6 py-7 text-center sm:flex-row sm:items-center sm:text-left">
-              <PromotionRing percent={78} />
-              <div className="min-w-0">
-                <p className="font-mono text-xl font-bold tracking-wider text-grade-excellent">PROMOTED</p>
-                <p className="mt-2 text-xs leading-5 text-foreground-secondary">
-                  14 / 18 annual credits · the verified 50% promotion baseline (Clause 11.3(v)).
-                </p>
+            <div className="min-w-0">
+              <div className="flex gap-6 border-b border-border" role="group" aria-label="Sample semester">
+                {semesterTabs.map((tab) => {
+                  const isActive = tab.index === selectedSemester;
+                  return (
+                    <button
+                      key={tab.index}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setSelectedSemester(tab.index)}
+                      className={`-mb-px border-b-2 pb-2 font-mono text-xs transition-colors ${
+                        isActive
+                          ? "border-gold text-foreground"
+                          : "border-transparent text-foreground-muted hover:text-foreground-secondary"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
-            </div>
-            {/* 50% of 18 = 9, so 14 cleared is 5 above the line */}
-            <dl className="tnum mt-auto grid grid-cols-3 gap-4 border-t border-border pt-5 text-sm">
-              {[
-                { label: "Offered", value: 18 },
-                { label: "Needed", value: 9 },
-                { label: "Cleared", value: 14 },
-              ].map((item) => (
-                <div key={item.label}>
-                  <dt className="font-mono text-xs text-foreground-muted">{item.label}</dt>
-                  <dd className="mt-1.5 text-2xl font-semibold leading-none tracking-[-0.02em] text-foreground">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Tile>
 
-          <Tile span="lg:col-span-4" className="flex flex-col">
-            <TileHead icon={Calendar} iconClass="text-cat-teal" title="Reappear planner" meta="Odd / even windows" />
-            <p className="mt-4 text-sm leading-6 text-foreground-secondary">Backlogs mapped to the correct examination window.</p>
-            <ReappearYear />
-            <ul className="mt-auto divide-y divide-border border-t border-border text-sm">
-              {[
-                { paper: "Sem 3 paper · odd", window: "Nov / Dec" },
-                { paper: "Sem 4 paper · even", window: "May / June" },
-              ].map((row) => (
-                <li key={row.paper} className="flex items-center justify-between gap-3 py-2.5 text-foreground-secondary">
-                  <span>{row.paper}</span>
-                  <span className="font-mono text-xs font-medium text-cat-teal">{row.window}</span>
-                </li>
-              ))}
-            </ul>
-          </Tile>
-
-          <Tile span="lg:col-span-4" className="flex flex-col">
-            <TileHead icon={Award} title="Division classification" meta="Ord. 11, Cl. 13" />
-            <p className="mt-4 text-sm leading-6 text-foreground-secondary">Straight from Clause 13: no invented tiers.</p>
-            <ul className="mt-5 divide-y divide-border border-y border-border">
-              {DIVISION_BANDS.map((band) => {
-                const [name, ...rest] = band.label.split(" · ");
-                return (
-                  <li
-                    key={band.label}
-                    className={`flex items-center justify-between gap-3 py-3 ${band.isCurrentStanding ? "-mx-3 rounded-md bg-gold-surface px-3" : ""}`}
-                  >
-                    <span className="min-w-0">
-                      <span className={`block text-sm font-medium ${band.isCurrentStanding ? "text-gold-bright" : "text-foreground-secondary"}`}>{name}</span>
-                      <span className="mt-0.5 block text-xs leading-5 text-foreground-muted">{rest.join(" · ")}</span>
-                    </span>
-                    {band.isCurrentStanding && <span className="shrink-0 font-mono text-[10px] font-bold tracking-wider text-gold">STANDING</span>}
-                  </li>
-                );
-              })}
-            </ul>
-          </Tile>
-
-          <Tile span="lg:col-span-6">
-            <TileHead
-              icon={TrendingUp}
-              title="Semester trends"
-              meta={<span className="tnum text-grade-excellent">+{(LATEST.sgpa - TRANSCRIPT[0].sgpa).toFixed(2)} over Sem 1</span>}
-            />
-            <TrendChart semesters={SEMESTER_SGPAS} />
-            <div className="mt-5 space-y-3 border-t border-border pt-5">
-              {MARK_SPLITS.map((split) => (
-                <div key={split.label} className="flex items-center gap-4 text-xs">
-                  <span className="w-28 shrink-0 text-foreground-muted sm:w-36">{split.label}</span>
-                  <div className="h-1 flex-1 overflow-hidden rounded-full bg-border-strong">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${split.percent}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.9, ease: "easeOut" }}
-                      className="h-full rounded-full"
-                      style={{ background: split.color }}
-                    />
-                  </div>
-                  <span className="tnum w-8 shrink-0 text-right font-mono text-foreground-secondary">{split.percent}%</span>
-                </div>
-              ))}
-            </div>
-          </Tile>
-
-          <Tile span="lg:col-span-6">
-            <TileHead
-              icon={PieChart}
-              iconClass="text-foreground-secondary"
-              title="Grade breakdown"
-              meta={`${GRADE_COUNTS.reduce((sum, entry) => sum + entry.count, 0)} subjects · O–F`}
-            />
-            <GradeBreakdown counts={GRADE_COUNTS} />
-            <p className="mt-4 border-t border-border pt-4 text-xs leading-5 text-foreground-muted">
-              Flagged best: Data Structures · Flagged watch: Communication Skills
-            </p>
-          </Tile>
-
-          <Tile span="lg:col-span-12">
-            <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-              <div className="max-w-xl">
-                <TileHead icon={FileDown} title="Grade sheets & master transcript" meta="Client-side" />
-                <p className="mt-5 text-base leading-7 text-foreground-secondary">
-                  Per-semester grade sheets plus a single-page transcript across every cleared semester. Generated entirely in your browser, never on a server.
-                </p>
-                <ul className="mt-6 space-y-2.5 text-sm text-foreground-secondary">
-                  {["Per-semester grade sheets", "All semesters, one page", "Marked unofficial, by design"].map((item) => (
-                    <li key={item} className="flex items-center gap-2.5">
-                      <CheckCircle2 size={15} className="shrink-0 text-gold" aria-hidden="true" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+              {/* Key restarts chart animation on semester switch */}
+              <div key={selectedSemester} className={`mt-5 min-h-116 sm:min-h-66 ${DONUT_ONLY_CLASS}`}>
+                <QuickStatsDistribution
+                  subjectResults={visibleSubjects}
+                  totalSubjects={visibleSubjects.length}
+                />
               </div>
-              <TranscriptSheet />
-            </div>
-          </Tile>
-        </div>
 
-        {/* Honest by design */}
-        <div className="home-panel mt-4 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-7">
-          <div>
-            <h3 className="flex items-center gap-2.5 text-base font-semibold text-foreground">
-              <ShieldCheck size={16} className="shrink-0 text-gold" aria-hidden="true" />
-              Honest by design
-            </h3>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground-secondary">
-              Separate verified frameworks for MBBS, BPT, BHMS, BAMS and BASLP. Anything unverified is rendered as published, with raw marks clearly labelled.
-            </p>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground-secondary">
-              Works across affiliated institutes.
-            </p>
+              <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-4 sm:grid-cols-4">
+                {isAllSemesters
+                  ? TRANSCRIPT_ROWS.map((row) => (
+                      <li key={row.label}>
+                        <p className="text-xs text-foreground-secondary">{row.label}</p>
+                        <p className="tnum mt-1 flex items-baseline gap-2">
+                          <span className="text-base font-semibold text-foreground">
+                            {row.sgpa.toFixed(2)}
+                          </span>
+                          <span className="font-mono text-[11px] text-foreground-muted">
+                            {row.credits} credits
+                          </span>
+                        </p>
+                      </li>
+                    ))
+                  : SEMESTERS[selectedSemester].map((subject) => (
+                      <li key={subject.code} className="min-w-0">
+                        <p className="truncate text-xs text-foreground-secondary" title={subject.name}>
+                          {subject.name}
+                        </p>
+                        <p className="tnum mt-1 flex items-baseline gap-2">
+                          <span
+                            className="text-base font-semibold"
+                            style={{ color: TONE_COLOR[subject.tone] }}
+                          >
+                            {subject.grade}
+                          </span>
+                          <span className="font-mono text-[11px] text-foreground-muted">
+                            {subject.credits} × {subject.gradePoints} = {subject.credits * subject.gradePoints}
+                          </span>
+                        </p>
+                      </li>
+                    ))}
+              </ul>
+            </div>
           </div>
-          <p className="shrink-0 font-mono text-xs font-semibold text-gold">100% GGSIPU ExamWeb compatibility</p>
+
+          {/* Standing and promotion side by side on desktop */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-14 lg:border-t lg:border-border">
+            <div className={HALF_CLASS}>
+              <SectionQuestion
+                title="Where does that put me?"
+                note="Divisions come from Ord. 11, Clause 13. Placement cutoffs are common recruiter benchmarks, not university rules."
+              />
+              <div>
+                <div className="flex font-mono text-[11px] text-foreground-muted" aria-hidden="true">
+                  {DIVISION_BANDS.map((band) => {
+                    const widthPercent = ((band.to - band.from) / (AXIS_MAX - AXIS_MIN)) * 100;
+                    const isCurrent = band.name === CURRENT_DIVISION;
+                    return (
+                      <span
+                        key={band.name}
+                        className={`truncate ${isCurrent ? "text-gold" : ""}`}
+                        style={{ width: `${widthPercent}%` }}
+                      >
+                        {band.name}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div
+                  className="relative mt-4 h-px bg-border-strong"
+                  role="img"
+                  aria-label={`CGPA ${LATEST_ROW.cgpa.toFixed(2)}, ${CURRENT_DIVISION}, ${EQUIVALENT_PERCENT.toFixed(1)} percent equivalent`}
+                >
+                  <motion.div
+                    initial={{ width: 0 }}
+                    whileInView={{ width: getAxisPercent(LATEST_ROW.cgpa) }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.9, ease: "easeOut" }}
+                    className="absolute -top-px h-0.75 bg-gold"
+                  />
+                  {DIVISION_BANDS.map((band) => (
+                    <span
+                      key={band.name}
+                      className="absolute -top-3 h-3 w-px bg-foreground-muted"
+                      style={{ left: getAxisPercent(band.from) }}
+                    />
+                  ))}
+                  {SORTED_CUTOFFS.map((cutoff) => (
+                    <span
+                      key={cutoff}
+                      className="absolute top-0 h-3 w-px bg-foreground-muted"
+                      style={{ left: getAxisPercent(cutoff / 10) }}
+                    />
+                  ))}
+                  <span
+                    className="absolute -top-1.25 size-2.75 -translate-x-1/2 rounded-full bg-gold-bright"
+                    style={{ left: getAxisPercent(LATEST_ROW.cgpa) }}
+                  />
+                </div>
+                <div className="relative mt-5 h-4 font-mono text-[11px] text-foreground-muted" aria-hidden="true">
+                  {SORTED_CUTOFFS.map((cutoff) => (
+                    <span
+                      key={cutoff}
+                      className="absolute -translate-x-1/2"
+                      style={{ left: getAxisPercent(cutoff / 10) }}
+                    >
+                      {cutoff}%
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-6 text-sm leading-6 text-foreground-secondary">
+                  CGPA {LATEST_ROW.cgpa.toFixed(2)} is {EQUIVALENT_PERCENT.toFixed(1)}% equivalent:{" "}
+                  {CURRENT_DIVISION}, and above all four cutoffs.
+                </p>
+              </div>
+            </div>
+
+            <div className={HALF_CLASS}>
+              <SectionQuestion
+                title="Am I through to next year?"
+                note="You need half of the year's credits (Ord. 11, Clause 11.3(v)). Backlogs go to the matching odd or even exam window."
+              />
+              <div>
+                <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-foreground-secondary">
+                  <span>
+                    {earnedCredits} of {offeredCredits} credits cleared, {neededCredits} needed
+                  </span>
+                  <span className="font-mono font-bold tracking-wider text-grade-excellent">
+                    {isPromoted ? "PROMOTED" : "AT RISK"}
+                  </span>
+                </p>
+                <div className="relative mt-3 flex gap-0.75" aria-hidden="true">
+                  {creditBars.map((isEarned, index) => (
+                    <span
+                      key={index}
+                      className={`h-5 flex-1 ${isEarned ? "bg-grade-excellent/70" : "bg-border-strong"}`}
+                    />
+                  ))}
+                  <span
+                    className="absolute -bottom-2 -top-2 w-0.5 bg-foreground"
+                    style={{ left: `${(neededCredits / offeredCredits) * 100}%` }}
+                  />
+                </div>
+
+                <ol
+                  className="mt-12 grid grid-cols-12 gap-0.75 text-center font-mono text-[11px]"
+                  aria-label="Reappear windows: even papers in May and June, odd papers in November and December"
+                >
+                  {MONTHS.map((month, index) => {
+                    const isExamMonth = EXAM_MONTH_INDEXES.includes(index);
+                    return (
+                      <li
+                        key={index}
+                        className={`border-t-2 pt-2 ${
+                          isExamMonth
+                            ? "border-cat-teal text-cat-teal"
+                            : "border-border text-foreground-muted"
+                        }`}
+                      >
+                        {month}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="mt-2 grid grid-cols-12 font-mono text-[11px] text-foreground-secondary" aria-hidden="true">
+                  <span className="col-span-3 col-start-5 whitespace-nowrap">even papers</span>
+                  <span className="col-span-3 col-start-10 whitespace-nowrap text-right">odd papers</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* PDF export preview */}
+          <div className={ROW_CLASS}>
+            <SectionQuestion
+              title="Can I take it with me?"
+              note="Per-semester grade sheets plus a single-page transcript across every cleared semester. Generated entirely in your browser, never on a server."
+            />
+            <TranscriptSheet />
+          </div>
         </div>
+
+        {/* Links to additional app tools */}
+        <div className="flex flex-col gap-3 border-t border-border py-6 text-sm leading-6 text-foreground-secondary lg:flex-row lg:items-baseline lg:justify-between lg:gap-10">
+          <p>
+            <span className="font-semibold text-foreground">Also inside:</span>{" "}
+            <Link href="/dashboard/analytics" className={INLINE_LINK}>
+              SGPA trend
+            </Link>
+            ,{" "}
+            <Link href="/dashboard/analytics" className={INLINE_LINK}>
+              internal vs external marks
+            </Link>
+            , a target CGPA simulator and{" "}
+            <Link href="/notices" className={INLINE_LINK}>
+              GGSIPU circulars
+            </Link>
+            .
+          </p>
+          <Link href="/simulator" className="shrink-0 font-semibold text-gold hover:underline">
+            Try the simulator <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+
+        <p className="border-t border-border pt-6 text-sm leading-6 text-foreground-muted">
+          Separate verified frameworks for MBBS, BPT, BHMS, BAMS and BASLP. Anything unverified is
+          rendered as published, with raw marks clearly labelled. Works across affiliated institutes.
+        </p>
       </div>
     </section>
   );
