@@ -23,16 +23,13 @@ describe("Zustand Store: useIMStore", () => {
     const state = useIMStore.getState();
     expect(state.marks).toBeNull();
     expect(state.available).toBeNull();
-    expect(state.lastFetched).toBeNull();
   });
 
-  it("sets marks, marks available true, and updates lastFetched timestamp", () => {
+  it("sets marks and marks available true", () => {
     useIMStore.getState().setMarks(mockMarks);
     const state = useIMStore.getState();
     expect(state.marks).toEqual(mockMarks);
     expect(state.available).toBe(true);
-    expect(state.lastFetched).toBeTypeOf("number");
-    expect(state.lastFetched).toBeGreaterThan(0);
   });
 
   it("stores unavailable state explicitly", () => {
@@ -48,6 +45,5 @@ describe("Zustand Store: useIMStore", () => {
     const state = useIMStore.getState();
     expect(state.marks).toBeNull();
     expect(state.available).toBeNull();
-    expect(state.lastFetched).toBeNull();
   });
 });

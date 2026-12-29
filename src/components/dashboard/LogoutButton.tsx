@@ -4,6 +4,7 @@ import axios from "axios";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { clearStudentSession } from "@/store/clear-session";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -16,9 +17,7 @@ export function LogoutButton() {
       toast.error("Failed to log out");
     } finally {
       document.cookie = "auth_session=; Max-Age=0; path=/";
-      sessionStorage.removeItem("anviksha-result-storage");
-      sessionStorage.removeItem("anviksha-rc-storage");
-      sessionStorage.removeItem("anviksha-im-storage");
+      clearStudentSession();
       router.refresh();
       router.replace("/login");
     }

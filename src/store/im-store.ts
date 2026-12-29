@@ -5,7 +5,6 @@ import type { StdIM } from "@/types/internalMarks";
 interface IMStore {
   marks: StdIM[] | null;
   available: boolean | null;
-  lastFetched: number | null;
   setMarks: (marks: StdIM[]) => void;
   setAvailable: (available: boolean | null) => void;
   clearIM: () => void;
@@ -16,15 +15,9 @@ const useIMStore = create<IMStore>()(
     (set) => ({
       marks: null,
       available: null,
-      lastFetched: null,
-      setMarks: (marks) =>
-        set({
-          marks,
-          available: true,
-          lastFetched: Date.now(),
-        }),
+      setMarks: (marks) => set({ marks, available: true }),
       setAvailable: (available) => set({ available }),
-      clearIM: () => set({ marks: null, available: null, lastFetched: null }),
+      clearIM: () => set({ marks: null, available: null }),
     }),
     {
       name: "anviksha-im-storage",

@@ -21,15 +21,12 @@ describe("Zustand Store: useRCStore", () => {
   it("initializes with empty state", () => {
     const state = useRCStore.getState();
     expect(state.papers).toBeNull();
-    expect(state.lastFetched).toBeNull();
   });
 
-  it("sets papers and updates lastFetched timestamp", () => {
+  it("sets papers", () => {
     useRCStore.getState().setPapers(mockPapers);
     const state = useRCStore.getState();
     expect(state.papers).toEqual(mockPapers);
-    expect(state.lastFetched).toBeTypeOf("number");
-    expect(state.lastFetched).toBeGreaterThan(0);
   });
 
   it("clears state properly", () => {
@@ -37,6 +34,5 @@ describe("Zustand Store: useRCStore", () => {
     useRCStore.getState().clearRC();
     const state = useRCStore.getState();
     expect(state.papers).toBeNull();
-    expect(state.lastFetched).toBeNull();
   });
 });

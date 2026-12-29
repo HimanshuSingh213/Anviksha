@@ -12,6 +12,7 @@ import ThemeToggle from "@/components/common/ThemeToggle";
 import useResultStore from "@/store/result-store";
 import useRCStore from "@/store/rc-store";
 import useIMStore from "@/store/im-store";
+import { clearStudentSession } from "@/store/clear-session";
 
 // Section links for visitors. Anchors point at the homepage, so they work from any page.
 const PUBLIC_LINKS = [
@@ -56,19 +57,14 @@ export default function AppNavbar() {
                     useRCStore.getState().papers ||
                     useIMStore.getState().marks
             );
-            // sessionStorage is already removed by LogoutButton on manual logout, so only timeout triggers the toast.
+            // Skip toast if logout already cleared storage
             const hadStorageCache = Boolean(
                 sessionStorage.getItem("anviksha-result-storage") ||
                     sessionStorage.getItem("anviksha-rc-storage") ||
                     sessionStorage.getItem("anviksha-im-storage")
             );
             if (hadCachedData) {
-                useResultStore.getState().clearResult();
-                useRCStore.getState().clearRC();
-                useIMStore.getState().clearIM();
-                sessionStorage.removeItem("anviksha-result-storage");
-                sessionStorage.removeItem("anviksha-rc-storage");
-                sessionStorage.removeItem("anviksha-im-storage");
+                clearStudentSession();
                 if (hadStorageCache) {
                     toast.error("Session timed out. Please log in again.", {
                         id: "session-timeout-toast",

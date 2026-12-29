@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ import InternalMarksView from "@/components/internalMarks/InternalMarksView";
 import useResultStore from "@/store/result-store";
 import useRCStore from "@/store/rc-store";
 import useIMStore from "@/store/im-store";
+import { clearStudentSession } from "@/store/clear-session";
 import type { StdIM } from "@/types/internalMarks";
 import type { ApiErrorResponse, ApiSuccessResponse } from "@/types/ApiResponse";
 
@@ -19,7 +19,6 @@ export default function IMPage() {
   const [marks, setMarks] = useState<StdIM[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const fetchInternalMarks = useCallback(async () => {
@@ -38,17 +37,15 @@ export default function IMPage() {
         if (apiErr.code === "FEATURE_UNAVAILABLE") {
           useIMStore.getState().clearIM();
           useIMStore.getState().setAvailable(false);
-          setUnavailable(true);
+          toast.error("Internal Marks service is currently unavailable.", {
+            id: "im-unavailable-toast",
+          });
+          router.replace("/dashboard");
           return;
         }
         if (apiErr.code === "SESSION_EXPIRED") {
           document.cookie = "auth_session=; Max-Age=0; path=/";
-          useResultStore.getState().clearResult();
-          useRCStore.getState().clearRC();
-          useIMStore.getState().clearIM();
-          sessionStorage.removeItem("anviksha-result-storage");
-          sessionStorage.removeItem("anviksha-rc-storage");
-          sessionStorage.removeItem("anviksha-im-storage");
+          clearStudentSession();
           router.replace("/login?expired=true");
           return;
         }
@@ -77,48 +74,34 @@ export default function IMPage() {
           useRCStore.getState().papers ||
           useIMStore.getState().marks
       );
-      useResultStore.getState().clearResult();
-      useRCStore.getState().clearRC();
-      useIMStore.getState().clearIM();
-      sessionStorage.removeItem("anviksha-result-storage");
-      sessionStorage.removeItem("anviksha-rc-storage");
-      sessionStorage.removeItem("anviksha-im-storage");
+      clearStudentSession();
       router.replace(hadCache ? "/login?expired=true" : "/login");
       return;
     }
 
-    setAuthorized(true);
     const { marks: cached, available } = useIMStore.getState();
-    if (available === false) {
-      setUnavailable(true);
-      setLoading(false);
-    } else if (cached) {
+    if (cached) {
+      setAuthorized(true);
       setMarks(cached);
       setLoading(false);
-    } else {
-      fetchInternalMarks();
+      return;
     }
+
+    // Skip ExamWeb if login fetch already ran
+    if (available === false || useResultStore.getState().result) {
+      toast.error("Internal Marks service is currently unavailable.", {
+        id: "im-unavailable-toast",
+      });
+      router.replace("/dashboard");
+      return;
+    }
+
+    setAuthorized(true);
+    fetchInternalMarks();
   }, [fetchInternalMarks, router]);
 
   if (!authorized) return null;
   if (loading) return <Skeleton />;
-
-  if (unavailable) {
-    return (
-      <main className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-start justify-center gap-4 px-4 sm:px-6">
-        <h1 className="text-2xl font-semibold tracking-[-0.02em]">Internal Marks are currently closed</h1>
-        <p className="text-sm text-foreground-secondary">
-          GGSIPU has temporarily removed Internal Marks from the examination portal.
-        </p>
-        <Link
-          href="/dashboard"
-          className="rounded-md border border-border-strong bg-surface px-5 py-2.5 font-mono text-[13px] font-semibold text-foreground-secondary transition-colors hover:border-gold-border hover:text-gold"
-        >
-          Back to Dashboard
-        </Link>
-      </main>
-    );
-  }
 
   if (failed && !marks) {
     return (

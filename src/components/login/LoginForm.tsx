@@ -20,9 +20,8 @@ import { LoginSchema, LoginInput } from "@/validations/login.validation";
 import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import useResultStore from "@/store/result-store";
-import useRCStore from "@/store/rc-store";
 import useIMStore from "@/store/im-store";
+import { clearStudentSession } from "@/store/clear-session";
 
 function SessionTimeoutToast() {
     const searchParams = useSearchParams();
@@ -72,12 +71,7 @@ export const LoginForm = () => {
 
             if (res.data.success) {
                 // Clear any previous student's cached data before loading the new session
-                useResultStore.getState().clearResult();
-                useRCStore.getState().clearRC();
-                useIMStore.getState().clearIM();
-                sessionStorage.removeItem("anviksha-result-storage");
-                sessionStorage.removeItem("anviksha-rc-storage");
-                sessionStorage.removeItem("anviksha-im-storage");
+                clearStudentSession();
                 if (res.data.data?.features) {
                     useIMStore.getState().setAvailable(res.data.data.features.internalMarks);
                 }

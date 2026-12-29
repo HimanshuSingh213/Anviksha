@@ -4,7 +4,6 @@ import type { StdRC } from "@/types/appearingList";
 
 interface RCStore {
   papers: StdRC[] | null;
-  lastFetched: number | null;
   setPapers: (papers: StdRC[]) => void;
   clearRC: () => void;
 }
@@ -13,13 +12,8 @@ const useRCStore = create<RCStore>()(
   persist(
     (set) => ({
       papers: null,
-      lastFetched: null,
-      setPapers: (papers) =>
-        set({
-          papers,
-          lastFetched: Date.now(),
-        }),
-      clearRC: () => set({ papers: null, lastFetched: null }),
+      setPapers: (papers) => set({ papers }),
+      clearRC: () => set({ papers: null }),
     }),
     {
       name: "anviksha-rc-storage",

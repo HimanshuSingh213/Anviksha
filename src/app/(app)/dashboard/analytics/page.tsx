@@ -7,6 +7,7 @@ import Skeleton from "@/components/dashboard/Skeleton";
 import useResultStore from "@/store/result-store";
 import useRCStore from "@/store/rc-store";
 import useIMStore from "@/store/im-store";
+import { clearStudentSession } from "@/store/clear-session";
 
 // Redirects if session is missing or no result has been loaded.
 export default function AnalyticsPage() {
@@ -23,12 +24,7 @@ export default function AnalyticsPage() {
           useRCStore.getState().papers ||
           useIMStore.getState().marks
       );
-      useResultStore.getState().clearResult();
-      useRCStore.getState().clearRC();
-      useIMStore.getState().clearIM();
-      sessionStorage.removeItem("anviksha-result-storage");
-      sessionStorage.removeItem("anviksha-rc-storage");
-      sessionStorage.removeItem("anviksha-im-storage");
+      clearStudentSession();
       router.replace(hadCache ? "/login?expired=true" : "/login");
       return;
     }

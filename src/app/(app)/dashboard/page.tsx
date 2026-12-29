@@ -9,6 +9,7 @@ import Skeleton from "@/components/dashboard/Skeleton";
 import useResultStore from "@/store/result-store";
 import useRCStore from "@/store/rc-store";
 import useIMStore from "@/store/im-store";
+import { clearStudentSession } from "@/store/clear-session";
 import type { ResultData } from "@/types/result";
 import type { StdRC } from "@/types/appearingList";
 import type { StdIM } from "@/types/internalMarks";
@@ -24,9 +25,6 @@ export default function DashboardPage() {
   const result = useResultStore((state) => state.result);
   const engine = useResultStore((state) => state.engineResult);
   const setResult = useResultStore((state) => state.setResult);
-  const clearResult = useResultStore((state) => state.clearResult);
-  const clearRC = useRCStore((state) => state.clearRC);
-  const clearIM = useIMStore((state) => state.clearIM);
 
   const fetchResults = useCallback(async () => {
     setLoading(true);
@@ -59,8 +57,10 @@ export default function DashboardPage() {
                 useIMStore.getState().setMarks(imRes.data.data);
               }
             })
-            .catch(() => {
-              // Keep marks null when unavailable or closed
+            .catch((imErr: AxiosError<ApiErrorResponse>) => {
+              if (imErr.response?.data?.code === "FEATURE_UNAVAILABLE") {
+                useIMStore.getState().setAvailable(false);
+              }
             });
         }
       }
@@ -70,12 +70,7 @@ export default function DashboardPage() {
       if (apiErr && !apiErr.success) {
         if (apiErr.code === "SESSION_EXPIRED") {
           document.cookie = "auth_session=; Max-Age=0; path=/";
-          clearResult();
-          clearRC();
-          clearIM();
-          sessionStorage.removeItem("anviksha-result-storage");
-          sessionStorage.removeItem("anviksha-rc-storage");
-          sessionStorage.removeItem("anviksha-im-storage");
+          clearStudentSession();
           router.replace("/login?expired=true");
           return;
         }
@@ -93,7 +88,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [clearIM, clearRC, clearResult, router, setResult]);
+  }, [router, setResult]);
 
   useEffect(() => {
     const hasAuthCookie = document.cookie.split("; ").some((c) => c.startsWith("auth_session="));
@@ -102,12 +97,7 @@ export default function DashboardPage() {
       const hadCache = Boolean(
         result || useRCStore.getState().papers || useIMStore.getState().marks
       );
-      clearResult();
-      clearRC();
-      clearIM();
-      sessionStorage.removeItem("anviksha-result-storage");
-      sessionStorage.removeItem("anviksha-rc-storage");
-      sessionStorage.removeItem("anviksha-im-storage");
+      clearStudentSession();
       router.replace(hadCache ? "/login?expired=true" : "/login");
       return;
     }
@@ -115,7 +105,7 @@ export default function DashboardPage() {
     setAuthorized(true);
     if (!result) fetchResults();
     else setLoading(false);
-  }, [result, fetchResults, clearResult, clearRC, clearIM, router]);
+  }, [result, fetchResults, router]);
 
   if (failed && !engine) {
     return (
