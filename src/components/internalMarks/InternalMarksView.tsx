@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, ClipboardCheck, Search } from "lucide-react";
-import Chip from "@/components/analytics/Chip";
+import { ArrowLeft, Search } from "lucide-react";
 import type { StdIM } from "@/types/internalMarks";
 
 const HEADERS = ["Sem", "Code", "Paper", "Max Marks", "Internal Marks"];
@@ -46,12 +45,7 @@ export default function InternalMarksView({ marks }: { marks: StdIM[] }) {
     <div className="min-h-screen bg-background text-foreground">
       <main id="main-content" className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:py-12">
         <header>
-          <Chip tone="gold">
-            <ClipboardCheck size={12} aria-hidden="true" />
-            Internal Marks · IM
-          </Chip>
-
-          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
             Internal Assessment Marks
           </h1>
 

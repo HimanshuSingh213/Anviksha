@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, HelpCircle, Home, Menu, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Bell, ClipboardCheck, ClipboardList, HelpCircle, Home, Menu, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { LogoutButton } from "@/components/dashboard/LogoutButton";
 import ThemeToggle from "@/components/common/ThemeToggle";
@@ -82,6 +82,14 @@ export default function AppNavbar() {
         (tab) => (tab.href !== "/rc" || showRC) && (tab.href !== "/im" || showIM)
     );
 
+    const mobilePortalLinks = [];
+    if (showRC) {
+        mobilePortalLinks.push({ href: "/rc", label: "Appearing List", icon: ClipboardList });
+    }
+    if (showIM) {
+        mobilePortalLinks.push({ href: "/im", label: "Internal Marks", icon: ClipboardCheck });
+    }
+
     const isDashboard =
         pathname === "/dashboard" ||
         pathname.startsWith("/dashboard/") ||
@@ -96,6 +104,10 @@ export default function AppNavbar() {
 
     // Dashboard shows tabs, standalone shows its trio, login shows none, everywhere else shows section links.
     const middleLinks = isDashboard ? dashboardTabs : isStandalonePage ? STANDALONE_LINKS : PUBLIC_LINKS;
+    const showMobilePills = isDashboard && mobilePortalLinks.length > 0;
+    const mobileMenuLinks = showMobilePills
+        ? middleLinks.filter((link) => link.href !== "/rc" && link.href !== "/im")
+        : middleLinks;
     const authHref = loggedIn ? "/dashboard" : "/login";
     const authLabel = loggedIn ? "Dashboard" : "Sign in";
 
@@ -104,9 +116,10 @@ export default function AppNavbar() {
             initial={{ y: -12, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className="sticky top-(--status-strip-offset) z-30 border-b border-gold-border bg-surface-deep/85 backdrop-blur-xl"
+            className="sticky top-(--status-strip-offset) z-30"
         >
-            <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="relative z-10 border-b border-gold-border bg-surface-deep/85 backdrop-blur-xl">
+                <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
                 <Link href="/" title="Go to Homepage" aria-label="Anviksha home" className="flex items-center gap-2 shrink-0 group">
                     <Image
                         src="/navbar-logo.png"
@@ -247,7 +260,60 @@ export default function AppNavbar() {
                     </button>
                     )}
                 </div>
+                </div>
             </div>
+
+            <AnimatePresence initial={false}>
+                {showMobilePills && (
+                    <motion.div
+                        initial={{ y: "-100%", opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: "-100%", opacity: 0 }}
+                        transition={{ duration: 0.24, ease: "easeOut" }}
+                        className="relative z-0 overflow-hidden border-b border-border-strong/80 bg-linear-to-b from-surface-deep/95 to-surface/85 backdrop-blur-xl shadow-[inset_0_4px_8px_-2px_rgba(0,0,0,0.28),0_6px_16px_-10px_rgba(0,0,0,0.5)] lg:hidden"
+                    >
+                        {/* Flush mobile tab strip sliding under navbar border */}
+                        <nav
+                            aria-label="Quick portal links"
+                            className={`relative grid w-full divide-x divide-border/60 ${
+                                mobilePortalLinks.length === 2 ? "grid-cols-2" : "grid-cols-1"
+                            }`}
+                        >
+                            {mobilePortalLinks.map((item) => {
+                                const Icon = item.icon;
+                                const isActive = pathname === item.href;
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        prefetch={false}
+                                        aria-current={isActive ? "page" : undefined}
+                                        className={`relative flex h-10 min-w-0 items-center justify-center gap-2 whitespace-nowrap px-3 font-mono text-xs font-medium transition-colors ${
+                                            isActive
+                                                ? "bg-linear-to-b from-gold-surface/40 to-transparent text-gold"
+                                                : "text-foreground-secondary active:bg-surface-elevated/60 hover:text-foreground"
+                                        }`}
+                                    >
+                                        <Icon size={13} className="shrink-0" aria-hidden="true" />
+                                        <span className="truncate">{item.label}</span>
+                                        {mobilePortalLinks.length === 1 && (
+                                            <ArrowRight size={13} className="shrink-0 text-gold" aria-hidden="true" />
+                                        )}
+                                        {isActive && (
+                                            <motion.span
+                                                layoutId="mobile-portal-underline"
+                                                transition={{ duration: 0.22, ease: "easeOut" }}
+                                                className="absolute inset-x-8 bottom-0 h-0.5 rounded-full bg-gold"
+                                                aria-hidden="true"
+                                            />
+                                        )}
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             <AnimatePresence initial={false}>
                 {open && (
@@ -256,7 +322,7 @@ export default function AppNavbar() {
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.25, ease: "easeOut" }}
-                        className="overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl lg:hidden"
+                        className="relative z-0 overflow-hidden border-b border-border bg-background/95 backdrop-blur-xl lg:hidden"
                     >
                         <nav
                             id="mobile-nav"
@@ -269,7 +335,7 @@ export default function AppNavbar() {
                                     <ThemeToggle />
                                 </div>
                             )}
-                            {middleLinks.map((link) => (
+                            {mobileMenuLinks.map((link) => (
                                 <Link
                                     key={link.label}
                                     href={link.href}

@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, ClipboardList, Search } from "lucide-react";
-import Chip from "@/components/analytics/Chip";
+import { ArrowLeft, Search } from "lucide-react";
 import type { StdRC } from "@/types/appearingList";
 
 const HEADERS = ["Enrollment", "Student Name", "Sem", "Code", "Paper", "Fee"];
@@ -28,12 +27,7 @@ export default function AppearingListView({ papers }: { papers: StdRC[] }) {
     <div className="min-h-screen bg-background text-foreground">
       <main id="main-content" className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:py-12">
         <header>
-          <Chip tone="gold">
-            <ClipboardList size={12} aria-hidden="true" />
-            Appearing List · RC
-          </Chip>
-
-          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
             Papers you are appearing in
           </h1>
 
