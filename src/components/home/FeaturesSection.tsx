@@ -8,7 +8,7 @@ import { TranscriptSheet } from "@/components/home/FeatureVisuals";
 import {
   PLACEMENT_CUTOFFS,
   SEMESTERS,
-  TONE_COLOR,
+  TONE_TEXT,
   buildTranscript,
   divisionFor,
 } from "@/components/home/sample-data";
@@ -202,7 +202,7 @@ export default function FeaturesSection() {
                         <p className="tnum mt-1 flex items-baseline gap-2">
                           <span
                             className="text-base font-semibold"
-                            style={{ color: TONE_COLOR[subject.tone] }}
+                            style={{ color: TONE_TEXT[subject.tone] }}
                           >
                             {subject.grade}
                           </span>

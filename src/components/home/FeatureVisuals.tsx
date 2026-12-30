@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
-import { TONE_COLOR, type Tone } from "./sample-data";
+import { TONE_COLOR, TONE_TEXT, type Tone } from "./sample-data";
 import { buildTranscript } from "./sample-data";
 
 /* Drawn-on-view charts: flat fills, no glow. Motion is only the draw itself. */
@@ -41,8 +41,8 @@ export function TrendChart({ semesters }: { semesters: TrendPoint[] }) {
     >
       <defs>
         <linearGradient id="home-trend-area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--gold-fill)" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="var(--gold-fill)" stopOpacity="0" />
         </linearGradient>
       </defs>
       {TREND_TICKS.map((tick) => (
@@ -65,7 +65,7 @@ export function TrendChart({ semesters }: { semesters: TrendPoint[] }) {
       <motion.path
         d={lineThrough(points)}
         fill="none"
-        stroke="var(--gold)"
+        stroke="var(--gold-fill)"
         strokeWidth="2"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -83,8 +83,8 @@ export function TrendChart({ semesters }: { semesters: TrendPoint[] }) {
               cx={points[index].x}
               cy={points[index].y}
               r={isLatest ? 5 : 3.5}
-              fill={isLatest ? "var(--gold-bright)" : "var(--surface)"}
-              stroke={isLatest ? "none" : "var(--gold)"}
+              fill={isLatest ? "var(--gold-bright-fill)" : "var(--surface)"}
+              stroke={isLatest ? "none" : "var(--gold-fill)"}
               strokeWidth="2"
               initial={{ scale: 0, opacity: 0 }}
               whileInView={{ scale: 1, opacity: 1 }}
@@ -142,7 +142,7 @@ export function GradeBreakdown({ counts }: { counts: GradeCount[] }) {
       <ul className="mt-5 divide-y divide-border">
         {counts.map((entry, index) => (
           <li key={entry.grade} className="flex items-center gap-4 py-2 text-sm">
-            <span className="w-8 shrink-0 font-semibold" style={{ color: TONE_COLOR[entry.tone] }}>
+            <span className="w-8 shrink-0 font-semibold" style={{ color: TONE_TEXT[entry.tone] }}>
               {entry.grade}
             </span>
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-border-strong">
@@ -180,7 +180,7 @@ export function PromotionRing({ percent }: { percent: number }) {
           cy={center}
           r={radius}
           fill="none"
-          stroke="var(--grade-excellent)"
+          stroke="var(--grade-excellent-fill)"
           strokeWidth={stroke}
           strokeLinecap="round"
           transform={`rotate(-90 ${center} ${center})`}

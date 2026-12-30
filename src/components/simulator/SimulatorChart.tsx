@@ -68,8 +68,8 @@ export default function SimulatorChart({ points, targetCgpa }: SimulatorChartPro
             <AreaChart data={points} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
               <defs>
                 <linearGradient id="simSgpaFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--gold)" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="var(--gold)" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--gold-fill)" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="var(--gold-fill)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
 
@@ -94,7 +94,7 @@ export default function SimulatorChart({ points, targetCgpa }: SimulatorChartPro
               {targetCgpa !== null && (
                 <ReferenceLine
                   y={targetCgpa}
-                  stroke="var(--gold)"
+                  stroke="var(--gold-fill)"
                   strokeDasharray="4 4"
                   strokeOpacity={0.65}
                 />
@@ -103,19 +103,19 @@ export default function SimulatorChart({ points, targetCgpa }: SimulatorChartPro
               <Area
                 type="monotone"
                 dataKey="sgpa"
-                stroke="var(--gold)"
+                stroke="var(--gold-fill)"
                 strokeWidth={2}
                 fill="url(#simSgpaFill)"
-                dot={{ r: 3.5, fill: "var(--gold)", strokeWidth: 0 }}
+                dot={{ r: 3.5, fill: "var(--gold-fill)", strokeWidth: 0 }}
                 isAnimationActive={false}
               />
 
               <Line
                 type="monotone"
                 dataKey="cgpa"
-                stroke="var(--grade-excellent)"
+                stroke="var(--grade-excellent-fill)"
                 strokeWidth={2}
-                dot={{ r: 3, fill: "var(--grade-excellent)", strokeWidth: 0 }}
+                dot={{ r: 3, fill: "var(--grade-excellent-fill)", strokeWidth: 0 }}
                 isAnimationActive={false}
               />
             </AreaChart>

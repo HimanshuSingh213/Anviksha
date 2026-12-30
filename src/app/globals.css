@@ -5,7 +5,9 @@ html {
 }
 
 :root {
-  /* Base surfaces — deep obsidian scale */
+  color-scheme: dark;
+
+  /* Base surfaces */
   --background: #060608;
   --surface: #0d0d10;
   --surface-elevated: #141418;
@@ -17,6 +19,7 @@ html {
   --border: #1e1e24;
   --border-strong: #2a2a32;
   --border-subtle: #17171d;
+  --border-input: #62626c;
 
   /* Text */
   --foreground: #f2efea;
@@ -84,7 +87,7 @@ html {
   --panel-highlight: rgba(255, 255, 255, 0.035);
   --panel-shadow: 0 22px 70px rgba(0, 0, 0, 0.28);
 
-  /* Theme-sensitive one-offs (see the light block below) */
+  /* Shadows and paper highlights */
   --scrollbar-thumb-hover: #3f3f46;
   --btn-glow: rgba(255, 255, 255, 0.15);
   --paper-edge: rgba(255, 255, 255, 0.5);
@@ -92,16 +95,14 @@ html {
   --paper-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.9);
   --paper-sheen: rgba(255, 255, 255, 0.5);
 
-  color-scheme: dark;
-
-  /* Paper — the printed transcript on the homepage (warm stock, ink, stamp red) */
+  /* Printed transcript paper */
   --paper: #ece6d6;
   --paper-shade: #ddd5c0;
   --paper-ink: #1d1b16;
   --paper-rule: rgba(29, 27, 22, 0.16);
   --paper-stamp: #a8342c;
 
-  /* Chart palette tokens */
+  /* Chart palette */
   --chart-cyan: #38bdf8;
   --chart-cyan-surface: rgba(56, 189, 248, 0.12);
   --chart-cyan-border: rgba(56, 189, 248, 0.35);
@@ -110,96 +111,110 @@ html {
   --chart-emerald: #34d399;
   --chart-rose: #f87171;
 
+  /* Vivid fills for bars, charts, and dots */
+  --gold-fill: var(--gold);
+  --gold-bright-fill: var(--gold-bright);
+  --grade-excellent-fill: var(--grade-excellent);
+  --grade-good-fill: var(--grade-good);
+  --grade-average-fill: var(--grade-average);
+  --grade-pass-fill: var(--grade-pass);
+  --grade-fail-fill: var(--grade-fail);
+  --cat-blue-fill: var(--cat-blue);
+  --cat-violet-fill: var(--cat-violet);
+  --cat-teal-fill: var(--cat-teal);
+  --cat-pink-fill: var(--cat-pink);
+  --cat-slate-fill: var(--cat-slate);
+  --chart-cyan-fill: var(--chart-cyan);
+  --chart-purple-fill: var(--chart-purple);
+  --chart-amber-fill: var(--chart-amber);
+
   /* Status aliases */
   --positive: var(--grade-excellent);
   --negative: var(--grade-fail);
   --info: var(--cat-blue);
 }
 
-/* ── Light theme ──
-   Same token names, warm paper instead of obsidian. Switched by data-theme on <html>
-   (see src/lib/theme.ts). Text-bearing colours are darkened so they keep 4.5:1 on the
-   light surfaces; the surfaces use the same alpha recipe as dark. */
+/* Light theme tokens */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --background: #f6f3ec;
-  --surface: #fbf9f4;
-  --surface-elevated: #ffffff;
-  --surface-deep: #efebe0;
-  --surface-soft: #f1ede3;
-  --surface-hover: #e9e4d8;
+  --background: #f2efea;
+  --surface: #fbfaf7;
+  --surface-elevated: #fdfcfa;
+  --surface-deep: #ebe7e0;
+  --surface-soft: #f6f4ef;
+  --surface-hover: #e8e4dc;
 
-  --border: #ddd7c8;
-  --border-strong: #cbc4b1;
-  --border-subtle: #e7e2d5;
+  --border: #dfdbd2;
+  --border-strong: #cbc6bb;
+  --border-subtle: #e7e3db;
 
-  --foreground: #1a1814;
-  --foreground-secondary: #3f3b34;
-  --foreground-muted: #5b574d;
+  --foreground: #101015;
+  --foreground-secondary: #46443f;
+  --foreground-muted: #605d56;
 
-  --gold: #6b4f12;
-  --gold-bright: #745615;
-  --gold-dim: #b59a55;
-  --gold-surface: rgba(107, 79, 18, 0.09);
-  --gold-border: rgba(107, 79, 18, 0.4);
+  --gold: #7b5d08;
+  --gold-bright: #7c610d;
+  --gold-dim: #c9a961;
+  --gold-surface: rgba(201, 169, 97, 0.12);
+  --gold-border: rgba(201, 169, 97, 0.4);
   --gold-selection: rgba(201, 169, 97, 0.4);
 
-  --grade-excellent: #0c5e39;
-  --grade-excellent-surface: rgba(12, 94, 57, 0.1);
-  --grade-excellent-border: rgba(12, 94, 57, 0.35);
+  --grade-excellent: #006e3b;
+  --grade-excellent-surface: rgba(52, 179, 122, 0.12);
+  --grade-excellent-border: rgba(52, 179, 122, 0.4);
 
-  --grade-good: #375b0c;
-  --grade-good-surface: rgba(55, 91, 12, 0.1);
-  --grade-good-border: rgba(55, 91, 12, 0.35);
+  --grade-good: #436d00;
+  --grade-good-surface: rgba(143, 191, 77, 0.12);
+  --grade-good-border: rgba(143, 191, 77, 0.4);
 
-  --grade-average: #734900;
-  --grade-average-surface: rgba(115, 73, 0, 0.1);
-  --grade-average-border: rgba(115, 73, 0, 0.35);
+  --grade-average: #8b5600;
+  --grade-average-surface: rgba(224, 166, 57, 0.12);
+  --grade-average-border: rgba(224, 166, 57, 0.4);
 
-  --grade-pass: #824013;
-  --grade-pass-surface: rgba(130, 64, 19, 0.1);
-  --grade-pass-border: rgba(130, 64, 19, 0.35);
+  --grade-pass: #9c4800;
+  --grade-pass-surface: rgba(232, 141, 74, 0.12);
+  --grade-pass-border: rgba(232, 141, 74, 0.4);
 
-  --grade-fail: #982824;
-  --grade-fail-surface: rgba(152, 40, 36, 0.09);
-  --grade-fail-border: rgba(152, 40, 36, 0.35);
+  --grade-fail: #b32025;
+  --grade-fail-surface: rgba(225, 80, 75, 0.12);
+  --grade-fail-border: rgba(225, 80, 75, 0.4);
 
-  --cat-blue: #25538d;
-  --cat-blue-surface: rgba(37, 83, 141, 0.1);
-  --cat-blue-border: rgba(37, 83, 141, 0.35);
+  --cat-blue: #1c5fa8;
+  --cat-blue-surface: rgba(76, 141, 218, 0.12);
+  --cat-blue-border: rgba(76, 141, 218, 0.4);
 
-  --cat-violet: #54469b;
-  --cat-violet-surface: rgba(84, 70, 155, 0.1);
-  --cat-violet-border: rgba(84, 70, 155, 0.35);
+  --cat-violet: #6250ab;
+  --cat-violet-surface: rgba(139, 124, 219, 0.12);
+  --cat-violet-border: rgba(139, 124, 219, 0.4);
 
-  --cat-teal: #125b63;
-  --cat-teal-surface: rgba(18, 91, 99, 0.1);
-  --cat-teal-border: rgba(18, 91, 99, 0.35);
+  --cat-teal: #006b7a;
+  --cat-teal-surface: rgba(69, 184, 199, 0.12);
+  --cat-teal-border: rgba(69, 184, 199, 0.4);
 
-  --cat-pink: #863460;
-  --cat-pink-surface: rgba(134, 52, 96, 0.1);
-  --cat-pink-border: rgba(134, 52, 96, 0.35);
+  --cat-pink: #9e3971;
+  --cat-pink-surface: rgba(217, 111, 166, 0.12);
+  --cat-pink-border: rgba(217, 111, 166, 0.4);
 
-  --cat-slate: #4c535d;
-  --cat-slate-surface: rgba(76, 83, 93, 0.1);
-  --cat-slate-border: rgba(76, 83, 93, 0.35);
+  --cat-slate: #565f6a;
+  --cat-slate-surface: rgba(124, 133, 145, 0.12);
+  --cat-slate-border: rgba(124, 133, 145, 0.4);
 
-  --accent-copper: #7a4521;
-  --accent-copper-surface: rgba(122, 69, 33, 0.1);
-  --accent-copper-border: rgba(122, 69, 33, 0.36);
+  --accent-copper: #924e1d;
+  --accent-copper-surface: rgba(212, 139, 92, 0.12);
+  --accent-copper-border: rgba(212, 139, 92, 0.4);
 
-  --accent-mint: #115e3f;
-  --accent-mint-surface: rgba(17, 94, 63, 0.09);
-  --accent-mint-border: rgba(17, 94, 63, 0.32);
+  --accent-mint: #007245;
+  --accent-mint-surface: rgba(107, 214, 162, 0.12);
+  --accent-mint-border: rgba(107, 214, 162, 0.4);
 
   --panel-highlight: rgba(255, 255, 255, 0.85);
-  --panel-shadow: 0 18px 50px -14px rgba(70, 55, 20, 0.14);
+  --panel-shadow: none;
 
   --scrollbar-thumb-hover: #a89f88;
   --btn-glow: rgba(26, 24, 20, 0.12);
 
-  /* The transcript sheet: brighter stock, edge and shadow carry it off the page */
+  /* Printed transcript paper */
   --paper: #fffdf7;
   --paper-shade: #f0ead9;
   --paper-edge: rgba(255, 255, 255, 0.9);
@@ -207,13 +222,80 @@ html {
   --paper-shadow: 0 18px 36px -22px rgba(60, 48, 20, 0.45);
   --paper-sheen: rgba(255, 255, 255, 0.9);
 
-  --chart-cyan: #05597a;
-  --chart-cyan-surface: rgba(5, 89, 122, 0.1);
-  --chart-cyan-border: rgba(5, 89, 122, 0.35);
-  --chart-purple: #6b34a5;
-  --chart-amber: #834009;
-  --chart-emerald: #085e41;
-  --chart-rose: #952a2a;
+  --chart-cyan: #00669c;
+  --chart-cyan-surface: rgba(56, 189, 248, 0.12);
+  --chart-cyan-border: rgba(56, 189, 248, 0.4);
+  --chart-purple: #7f42b4;
+  --chart-amber: #a44300;
+  --chart-emerald: #00713f;
+  --chart-rose: #b02e36;
+
+  --gold-fill: #a4853c;
+  --gold-bright-fill: #a2853b;
+  --grade-excellent-fill: #069c65;
+  --grade-good-fill: #68961b;
+  --grade-average-fill: #b67e00;
+  --grade-pass-fill: #cb722c;
+  --grade-fail-fill: #e1504b;
+  --cat-blue-fill: #4a8bd8;
+  --cat-violet-fill: #8a7bda;
+  --cat-teal-fill: #1097a5;
+  --cat-pink-fill: #ce659c;
+  --cat-slate-fill: #7c8591;
+  --chart-cyan-fill: #0092cb;
+  --chart-purple-fill: #a96de3;
+  --chart-amber-fill: #d36d00;
+
+  /* Brighter gold for large headlines (3:1 contrast) */
+  --gold-display: #a2833b;
+  --border-input: #8d887d;
+}
+
+/* Light mode solid fills */
+[data-theme="light"] .bg-gold { background-color: var(--gold-fill); }
+[data-theme="light"] .bg-gold-bright { background-color: var(--gold-bright-fill); }
+[data-theme="light"] .bg-grade-excellent { background-color: var(--grade-excellent-fill); }
+[data-theme="light"] .bg-grade-good { background-color: var(--grade-good-fill); }
+[data-theme="light"] .bg-grade-average { background-color: var(--grade-average-fill); }
+[data-theme="light"] .bg-grade-pass { background-color: var(--grade-pass-fill); }
+[data-theme="light"] .bg-grade-fail { background-color: var(--grade-fail-fill); }
+[data-theme="light"] .bg-cat-blue { background-color: var(--cat-blue-fill); }
+[data-theme="light"] .bg-cat-violet { background-color: var(--cat-violet-fill); }
+[data-theme="light"] .bg-cat-teal { background-color: var(--cat-teal-fill); }
+[data-theme="light"] .bg-cat-pink { background-color: var(--cat-pink-fill); }
+[data-theme="light"] .bg-cat-slate { background-color: var(--cat-slate-fill); }
+[data-theme="light"] .bg-chart-cyan { background-color: var(--chart-cyan-fill); }
+[data-theme="light"] .bg-chart-purple { background-color: var(--chart-purple-fill); }
+[data-theme="light"] .bg-chart-amber { background-color: var(--chart-amber-fill); }
+
+/* Gold button contrast in light mode */
+[data-theme="light"] .from-gold-bright.to-gold {
+  background-image: linear-gradient(180deg, #e4c67c, #c9a961);
+  border-color: #c9a961;
+  color: var(--foreground);
+}
+[data-theme="light"] .bg-gold.text-background {
+  color: var(--foreground);
+}
+[data-theme="light"] .display-gold {
+  color: var(--gold-display);
+}
+
+/* Higher contrast preference */
+@media (prefers-contrast: more) {
+  :root[data-theme="light"] {
+    --foreground-secondary: #26241f;
+    --foreground-muted: #3a3833;
+    --border: #a9a69c;
+    --border-strong: #7d7a70;
+  }
+}
+
+/* Form field border contrast (3:1) */
+input:not(:focus):not([aria-invalid="true"]),
+select:not(:focus):not([aria-invalid="true"]),
+textarea:not(:focus):not([aria-invalid="true"]) {
+  border-color: var(--border-input);
 }
 
 @theme inline {
@@ -320,16 +402,14 @@ body {
   color: var(--foreground);
 }
 
-/* Accessibility: a single, consistent keyboard-focus ring everywhere.
-   `:focus-visible` only shows for keyboard users, never mouse clicks.
-   Elements that style their own focus ring (login inputs, etc.) opt out. */
+/* Keyboard focus ring */
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
   border-radius: 2px;
 }
 
-/* Inputs with their own focus style (border + ring) get no extra outline. */
+/* Inputs style their own focus ring */
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
@@ -397,7 +477,7 @@ input[type="number"] {
   appearance: textfield;
 }
 
-/* ── New homepage (`/`) styles ── */
+/* Homepage */
 .home-panel {
   position: relative;
   border: 1px solid var(--border);
@@ -406,7 +486,7 @@ input[type="number"] {
   box-shadow: inset 0 1px 0 var(--panel-highlight);
 }
 
-/* A printed sheet: warm stock with a faint top-light. Used only for the transcript preview. */
+/* Transcript preview sheet */
 .home-paper {
   border-radius: 0.25rem;
   background:
@@ -419,7 +499,7 @@ input[type="number"] {
     var(--paper-shadow);
 }
 
-/* Animated underline for links (new homepage footer) */
+/* Footer link underline */
 .link-underline {
   position: relative;
 }
@@ -439,15 +519,13 @@ input[type="number"] {
   transform: scaleX(1);
 }
 
-/* ── Old homepage (`/test` preview) styles ── */
-
 @property --beam-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
-/* Rotating gold border for the featured card */
+/* Rotating gold border */
 .beam-card {
   position: relative;
 }
@@ -475,7 +553,7 @@ input[type="number"] {
   to { --beam-angle: 360deg; }
 }
 
-/* Circulars ticker — shared by both homepages */
+/* Circulars ticker */
 @keyframes ticker-scroll {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
@@ -497,7 +575,7 @@ input[type="number"] {
   pointer-events: none;
 }
 
-/* Tabular numbers so data doesn't jitter (app-wide) */
+/* Tabular numbers */
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
@@ -508,14 +586,14 @@ input[type="number"] {
   color: var(--foreground);
 }
 
-/* Respect users who disable motion */
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; }
   .beam-card::before { animation: none; }
   html { scroll-behavior: auto; }
 }
 
-/* Navbar logo: the cream logo for dark mode, the dark-ink logo for light mode */
+/* Theme logo swap */
 .logo-light {
   display: none;
 }

@@ -124,7 +124,7 @@ export default function DossierCard() {
         <div className="mt-6 grid grid-cols-2 items-end gap-x-6 gap-y-6 sm:grid-cols-[auto_auto_1fr]">
           <div>
             <p className="font-mono text-xs text-foreground-muted">SGPA</p>
-            <p className="tnum mt-1.5 text-4xl font-semibold leading-none tracking-[-0.04em] text-gold-bright sm:text-5xl">
+            <p className="tnum mt-1.5 text-4xl font-semibold leading-none tracking-[-0.04em] display-gold text-gold-bright sm:text-5xl">
               {activeSgpa === null ? "--" : activeSgpa.toFixed(2)}
             </p>
           </div>
@@ -140,8 +140,8 @@ export default function DossierCard() {
             <svg viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} className="h-20 w-full" role="img" aria-label="SGPA across the four sample semesters">
               <defs>
                 <linearGradient id="home-spark-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.2" />
-                  <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
+                  <stop offset="0%" stopColor="var(--gold-fill)" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="var(--gold-fill)" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <line x1="0" x2={SPARK_W} y1={SPARK_BASE} y2={SPARK_BASE} stroke="var(--border-strong)" strokeWidth="1" />
@@ -149,7 +149,7 @@ export default function DossierCard() {
               <path
                 d={linePath}
                 fill="none"
-                stroke="var(--gold)"
+                stroke="var(--gold-fill)"
                 strokeWidth="1.75"
                 strokeLinecap="round"
               />
@@ -159,7 +159,7 @@ export default function DossierCard() {
                   cx={point.x}
                   cy={point.y}
                   r={index === activeSemester ? 4 : 2.5}
-                  fill={index === activeSemester ? "var(--gold-bright)" : "var(--surface)"}
+                  fill={index === activeSemester ? "var(--gold-bright-fill)" : "var(--surface)"}
                   stroke={index === activeSemester ? "none" : "var(--gold-dim)"}
                   strokeWidth="1.5"
                 />

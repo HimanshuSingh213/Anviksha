@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { Calculator, Lock, RefreshCw, ShieldCheck, Timer } from "lucide-react";
 import SectionHead from "./SectionHead";
-import { TONE_COLOR, type Tone } from "./sample-data";
+import { TONE_COLOR, TONE_TEXT, type Tone } from "./sample-data";
 
 const CLAUSES = [
   { ref: "Ord. 11, Cl. 13", text: "SGPA is the credit-weighted mean: Σ (credits × grade points) / Σ credits." },
@@ -52,7 +52,7 @@ function GradeLadder() {
                 borderTop: `2px solid ${color}`,
               }}
             />
-            <span className="text-sm font-semibold" style={{ color }}>{grade.label}</span>
+            <span className="text-sm font-semibold" style={{ color: TONE_TEXT[grade.tone] }}>{grade.label}</span>
           </div>
         );
       })}

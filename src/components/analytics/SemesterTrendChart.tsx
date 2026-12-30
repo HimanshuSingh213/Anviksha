@@ -123,8 +123,8 @@ export default function SemesterTrendChart({
                                 <AreaChart data={semData} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}>
                                     <defs>
                                         <linearGradient id="cyanGradient" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stopColor="var(--chart-cyan)" stopOpacity={0.28} />
-                                            <stop offset="100%" stopColor="var(--chart-cyan)" stopOpacity={0} />
+                                            <stop offset="0%" stopColor="var(--chart-cyan-fill)" stopOpacity={0.28} />
+                                            <stop offset="100%" stopColor="var(--chart-cyan-fill)" stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
                                     <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -175,7 +175,7 @@ export default function SemesterTrendChart({
                                     <Area
                                         type="monotone"
                                         dataKey="sgpa"
-                                        stroke="var(--chart-cyan)"
+                                        stroke="var(--chart-cyan-fill)"
                                         strokeWidth={2}
                                         fillOpacity={1}
                                         fill="url(#cyanGradient)"
@@ -189,13 +189,13 @@ export default function SemesterTrendChart({
                                                     cx={dot.cx}
                                                     cy={dot.cy}
                                                     r={isBest ? 5 : 3.5}
-                                                    fill={isBest ? "var(--gold)" : "var(--surface)"}
-                                                    stroke={isBest ? "var(--surface)" : "var(--chart-cyan)"}
+                                                    fill={isBest ? "var(--gold-fill)" : "var(--surface)"}
+                                                    stroke={isBest ? "var(--surface)" : "var(--chart-cyan-fill)"}
                                                     strokeWidth={2}
                                                 />
                                             );
                                         }}
-                                        activeDot={{ r: 5, fill: "var(--chart-cyan)", stroke: "var(--surface)", strokeWidth: 2 }}
+                                        activeDot={{ r: 5, fill: "var(--chart-cyan-fill)", stroke: "var(--surface)", strokeWidth: 2 }}
                                     >
                                         <LabelList
                                             dataKey="sgpa"
@@ -292,7 +292,7 @@ export default function SemesterTrendChart({
                                         <Bar
                                             dataKey="internal"
                                             name="Internal"
-                                            fill="var(--chart-purple)"
+                                            fill="var(--chart-purple-fill)"
                                             barSize={11}
                                             radius={[4, 4, 0, 0]}
                                             animationDuration={700}
@@ -300,7 +300,7 @@ export default function SemesterTrendChart({
                                         <Bar
                                             dataKey="external"
                                             name="External"
-                                            fill="var(--chart-amber)"
+                                            fill="var(--chart-amber-fill)"
                                             barSize={11}
                                             radius={[4, 4, 0, 0]}
                                             animationDuration={700}

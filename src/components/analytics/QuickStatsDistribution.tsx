@@ -8,28 +8,28 @@ import type { SubjectResult } from "@/types/result";
 // Displays summary academic marks and a grade/status distribution chart across subjects.
 
 const STATUS_COLORS: Record<string, string> = {
-    PASS: "var(--grade-excellent)",
-    CREDIT_SECURED: "var(--grade-excellent)",
-    ALREADY_PASSED: "var(--grade-excellent)",
-    NOT_CLEARED: "var(--grade-fail)",
-    ABSENT: "var(--cat-slate)",
-    DETAINED: "var(--grade-fail)",
-    CANCELLED: "var(--cat-slate)",
-    RESULT_LATER: "var(--cat-blue)",
-    UNKNOWN: "var(--cat-slate)",
+    PASS: "var(--grade-excellent-fill)",
+    CREDIT_SECURED: "var(--grade-excellent-fill)",
+    ALREADY_PASSED: "var(--grade-excellent-fill)",
+    NOT_CLEARED: "var(--grade-fail-fill)",
+    ABSENT: "var(--cat-slate-fill)",
+    DETAINED: "var(--grade-fail-fill)",
+    CANCELLED: "var(--cat-slate-fill)",
+    RESULT_LATER: "var(--cat-blue-fill)",
+    UNKNOWN: "var(--cat-slate-fill)",
 };
 
 const GRADE_COLORS: Record<string, string> = {
-    O: "var(--grade-excellent)",
-    "A+": "var(--grade-excellent)",
-    A: "var(--grade-good)",
-    "B+": "var(--grade-good)",
-    B: "var(--grade-average)",
-    C: "var(--grade-average)",
-    P: "var(--grade-pass)",
-    F: "var(--grade-fail)",
-    ABS: "var(--cat-slate)",
-    DET: "var(--grade-fail)",
+    O: "var(--grade-excellent-fill)",
+    "A+": "var(--grade-excellent-fill)",
+    A: "var(--grade-good-fill)",
+    "B+": "var(--grade-good-fill)",
+    B: "var(--grade-average-fill)",
+    C: "var(--grade-average-fill)",
+    P: "var(--grade-pass-fill)",
+    F: "var(--grade-fail-fill)",
+    ABS: "var(--cat-slate-fill)",
+    DET: "var(--grade-fail-fill)",
 };
 
 const GRADE_ORDER = ["O", "A+", "A", "B+", "B", "C", "P", "F", "ABS", "DET"];
@@ -73,7 +73,7 @@ export default function QuickStatsDistribution({ subjectResults, totalSubjects }
                     label,
                     grade: gradeValue,
                     value: 0,
-                    color: GRADE_COLORS[gradeValue] ?? "var(--cat-slate)",
+                    color: GRADE_COLORS[gradeValue] ?? "var(--cat-slate-fill)",
                 };
                 slice.value += 1;
                 gradeBuckets.set(label, slice);
@@ -83,7 +83,7 @@ export default function QuickStatsDistribution({ subjectResults, totalSubjects }
                     label,
                     grade: label,
                     value: 0,
-                    color: STATUS_COLORS[subject.semantic] ?? "var(--cat-slate)",
+                    color: STATUS_COLORS[subject.semantic] ?? "var(--cat-slate-fill)",
                 };
                 slice.value += 1;
                 statusBuckets.set(label, slice);

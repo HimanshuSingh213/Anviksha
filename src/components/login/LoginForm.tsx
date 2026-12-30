@@ -180,7 +180,7 @@ export const LoginForm = () => {
                             aria-label={showPass ? "Hide password" : "Show password"}
                             aria-pressed={showPass}
                             suppressHydrationWarning
-                            className="absolute right-3 text-foreground-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-gold rounded p-0.5"
+                            className="absolute right-3 text-foreground-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-gold rounded p-1"
                         >
                             {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                         </button>
@@ -197,7 +197,6 @@ export const LoginForm = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs text-gold hover:text-gold-bright transition-colors cursor-pointer"
-                        aria-label="Reset password on official GGSIPU portal"
                     >
                         <Lock size={12} />
                         <span className="underline">Forgot Password?</span>

@@ -11,6 +11,15 @@ export type Tone = keyof typeof TONE;
 
 /** Raw colour per tone, for bars and charts. */
 export const TONE_COLOR: Record<Tone, string> = {
+  excellent: "var(--grade-excellent-fill)",
+  good: "var(--grade-good-fill)",
+  average: "var(--grade-average-fill)",
+  pass: "var(--grade-pass-fill)",
+  fail: "var(--grade-fail-fill)",
+};
+
+/** Text colour per tone. */
+export const TONE_TEXT: Record<Tone, string> = {
   excellent: "var(--grade-excellent)",
   good: "var(--grade-good)",
   average: "var(--grade-average)",

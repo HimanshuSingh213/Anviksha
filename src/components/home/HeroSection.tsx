@@ -39,7 +39,7 @@ export default function HeroSection({ isAuthenticated, cta }: Props) {
             <motion.span {...rise(0)} className="block text-foreground">
               GGSIPU gives you a marksheet.
             </motion.span>
-            <motion.span {...rise(0.08)} className="block text-gold">
+            <motion.span {...rise(0.08)} className="display-gold block text-gold">
               Anviksha gives you the verdict.
             </motion.span>
           </h1>

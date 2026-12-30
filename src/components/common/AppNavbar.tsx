@@ -194,7 +194,7 @@ export default function AppNavbar() {
                             <Link
                                 href="/notices"
                                 title="Live GGSIPU Result Circulars & Date-Sheets"
-                                aria-label="Live Circulars"
+                                aria-label="Notices"
                                 className="flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-1.5 text-xs font-mono font-semibold text-foreground-secondary transition-colors hover:bg-surface-elevated hover:text-gold"
                             >
                                 <Bell size={13} className="text-gold" aria-hidden="true" />
@@ -204,7 +204,7 @@ export default function AppNavbar() {
                             <Link
                                 href="/calculations"
                                 title="How Calculations Work"
-                                aria-label="How Calculations Work"
+                                aria-label="Calculation Guide"
                                 className="flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-1.5 text-xs font-mono font-semibold text-foreground-secondary transition-colors hover:bg-surface-elevated hover:text-gold"
                             >
                                 <HelpCircle size={13} aria-hidden="true" />
@@ -214,7 +214,7 @@ export default function AppNavbar() {
                             <Link
                                 href="/"
                                 title="Go to Homepage"
-                                aria-label="Go to Homepage"
+                                aria-label="Home"
                                 className="flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-1.5 text-xs font-mono font-semibold text-foreground-secondary transition-colors hover:bg-surface-elevated hover:text-gold"
                             >
                                 <Home size={13} aria-hidden="true" />
